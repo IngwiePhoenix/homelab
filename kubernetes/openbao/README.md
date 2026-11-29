@@ -248,18 +248,19 @@ provisioning channel. On that host, unwrap the token once and save the raw
 SecretID in a root-managed file that the Agent's numeric UID can read:
 
 ```sh
-sudo install -d -o root -g root -m 0700 /etc/openbao
+export BAO_ADDR=https://openbao.birb.it
+sudo install -d -o root -g root -m 0755 /etc/openbao
 
-# Assume the wrapped token is supplied through OPENBAO_SECRET_ID_WRAP.
+# Supply the RoleID and the wrapping token over the secure provisioning channel.
+printf '%s' "$OPENBAO_ROLE_ID" | sudo tee /etc/openbao/role-id >/dev/null
 umask 077
 bao unwrap -field=secret_id "$OPENBAO_SECRET_ID_WRAP" \
   | sudo tee /etc/openbao/secret-id >/dev/null
 
-# Install the RoleID in /etc/openbao/role-id as well.
 # Set ownership to the numeric UID/GID used by the OpenBao image.
-sudo chown "$OPENBAO_UID:$OPENBAO_GID" /etc/openbao/secret-id /etc/openbao/role-id
-sudo chmod 0400 /etc/openbao/secret-id
+sudo chown "$OPENBAO_UID:$OPENBAO_GID" /etc/openbao/role-id /etc/openbao/secret-id
 sudo chmod 0440 /etc/openbao/role-id
+sudo chmod 0400 /etc/openbao/secret-id
 ```
 
 Keep `/etc/openbao` out of Git and backups that are not encrypted. The raw
@@ -337,14 +338,19 @@ The Docker host must be able to reach `https://openbao.birb.it`. The
 image's default `openbao` user/group; check them with
 `docker run --rm --entrypoint id ghcr.io/openbao/openbao:2.7.3`.
 
-Create a dedicated host group (here using GID `20000`) for files that both
-Agent and selected application containers may read. Set the setgid bit on
-each application directory so rendered files inherit this group:
+Determine the numeric UID/GID of the image's default `openbao` account, then
+choose an unused host GID for a dedicated `openbao-secrets` group:
 
 ```sh
+export OPENBAO_UID="$(docker run --rm --entrypoint id ghcr.io/openbao/openbao:2.7.3 -u openbao)"
+export OPENBAO_GID="$(docker run --rm --entrypoint id ghcr.io/openbao/openbao:2.7.3 -g openbao)"
 sudo groupadd --system --gid 20000 openbao-secrets
 sudo install -d -o "$OPENBAO_UID" -g 20000 -m 2770 /var/lib/openbao/example-app
 ```
+
+The example uses GID `20000`; choose another unused GID where necessary.
+The directory's setgid bit makes newly rendered files inherit the shared
+group, while the Agent's `perms = "0440"` keeps them group-readable only.
 
 Example `compose.yaml` for the Agent:
 
@@ -376,8 +382,9 @@ secrets:
 ```
 
 Put `OPENBAO_SECRET_GID=20000` in the Agent Compose project's non-secret
-`.env` file. Ensure `agent.hcl`, `role-id`, and `secret-id` are readable
-by the image's `openbao` UID; the SecretID file should be mode `0400`.
+`.env` file. Ensure `agent.hcl` and `role-id` are readable by the image's `openbao`
+UID (for example, owned by that UID and mode `0440`); the SecretID file
+should be owned by that UID and mode `0400`.
 The secret is mounted read-only at
 `/run/secrets/openbao-agent-secret-id`. Agent keeps the credential in
 memory and re-reads the protected file after a container restart.
