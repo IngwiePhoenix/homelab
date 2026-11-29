@@ -8,6 +8,7 @@ configuration are deliberately left for a later change.
 - Internal Service: `openbao-active.openbao.svc.cluster.local:8200`
 - Storage: Integrated Storage (Raft), three members
 - Persistent volumes: three 10Gi `local-bunker` PVCs
+- Server identity: UID `100`, GID `1000`
 - Helm chart: `openbao/openbao` `0.30.0`
 - Server image: `quay.io/openbao/openbao:2.7.3`
 
@@ -41,8 +42,29 @@ Raft peer discovery and is referenced by Traefik's ServersTransport.
 
 ## First-time initialization
 
-The Helm release deploys the StatefulSet and persistent volumes, but OpenBao
-must be initialized and unsealed manually. Do not put unseal keys or the root
+The Helm release deploys the StatefulSet and persistent volumes. An init
+container checks the ownership of each `/openbao/data` volume and, when needed,
+repairs it to UID `100` / GID `1000` before the unprivileged OpenBao server
+starts. It has only the `CHOWN` and `DAC_OVERRIDE` capabilities and mounts
+only the data volume. The ownership check avoids recursively changing the
+volume on subsequent restarts.
+
+The StatefulSet intentionally uses the `OnDelete` update strategy. After this
+Helm change is reconciled, recreate the three pods one at a time so the updated
+init container runs against each existing claim. Wait for each replacement
+pod's init container to complete and the pod to become Ready before deleting
+the next one:
+
+```sh
+kubectl delete pod -n openbao openbao-1
+kubectl wait -n openbao --for=condition=Ready pod/openbao-1 --timeout=5m
+kubectl delete pod -n openbao openbao-2
+kubectl wait -n openbao --for=condition=Ready pod/openbao-2 --timeout=5m
+kubectl delete pod -n openbao openbao-0
+kubectl wait -n openbao --for=condition=Ready pod/openbao-0 --timeout=5m
+```
+
+OpenBao must still be initialized and unsealed manually. Do not put unseal keys or the root
 token in Git, Kubernetes manifests, shell history, or chat.
 
 1. Wait until the three OpenBao pods are running and the certificates are
