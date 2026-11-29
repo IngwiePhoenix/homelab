@@ -27,3 +27,7 @@ spec:
 
     admissionPolicies:
       enabled: true
+
+    # This deployment uses the existing Traefik IngressRoute, not Gateway API.
+    gatewayAPI:
+      enabled: false
