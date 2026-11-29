@@ -77,6 +77,12 @@ spec:
           cpu: "1"
           memory: 1Gi
 
+      # Consider a sealed/uninitialized member ready so Helm can finish
+      # installing before the documented manual initialization/unseal step.
+      readinessProbe:
+        path: /v1/sys/health?standbyok=true&sealedcode=204&uninitcode=204
+        port: 8200
+
       ha:
         enabled: true
         replicas: 3
