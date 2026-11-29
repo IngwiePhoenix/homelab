@@ -54,7 +54,8 @@ Sync once after both agents have joined:
    sync from branch `master`.
 3. Set the Compose file path to
    `docker/traefik-kop/compose.yaml`, with the sync/project name
-   `traefik-kop`. Enable **Auto Sync** and choose the desired interval.
+   `traefik-kop`. Enable **Auto Sync** and **Redeploy After Sync**, then
+   choose the desired interval.
 4. Repeat the Pull sync for the second agent. Keep both projects on the same
    branch and Compose path.
 
