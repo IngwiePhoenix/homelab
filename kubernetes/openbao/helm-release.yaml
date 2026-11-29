@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: openbao
-      version: "0.30.0"
+      version: "0.30.8"
       interval: 1h
       sourceRef:
         kind: HelmRepository
@@ -52,7 +52,7 @@ spec:
       # starts. The check makes this a one-time ownership repair per PVC.
       extraInitContainers:
         - name: fix-data-permissions
-          image: busybox:1.37.0 # renovate: datasource=docker depName=busybox
+          image: busybox:1.38.0 # renovate: datasource=docker depName=busybox
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
