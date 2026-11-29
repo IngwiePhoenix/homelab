@@ -37,16 +37,10 @@ copy records from the existing SQLite database. Keep the PVC and its
 new database or perform a separate, verified data migration before removing
 the old database.
 
-## Activation
+## Deployment
 
-This component is deliberately staged and is not referenced from
-`kubernetes/kustomization.yaml`. When the prerequisites below are ready, add:
-
-```yaml
-- arcane/flux.yaml
-```
-
-No change to the root Kustomization is included in this PR.
+This component is included from `kubernetes/kustomization.yaml` and is
+reconciled by Flux. Do not add a duplicate `arcane/flux.yaml` entry.
 
 ## First login and Docker agents
 

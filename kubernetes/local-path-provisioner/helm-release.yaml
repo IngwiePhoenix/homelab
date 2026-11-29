@@ -30,9 +30,12 @@ spec:
           defaultClass: true
           defaultVolumeType: hostPath
           pathPattern: '{{ .PVC.Namespace }}/{{ .PVC.Name }}/'
-          userPattern: '{{ index .PVC.Annotations "local-path-provisioner/uid" }}'
-          groupPattern: '{{ index .PVC.Annotations "local-path-provisioner/gid" }}'
-          permPattern: '{{ index .PVC.Annotations "local-path-provisioner/perm" }}'
+          # OpenBao Operator PVCs carry this cluster label. Set their ownership
+          # here without introducing a second StorageClass; all other PVCs keep
+          # using their existing local-path-provisioner annotations.
+          userPattern: '{{ if eq (index .PVC.Labels "openbao.org/cluster") "openbao-main" }}100{{ else }}{{ index .PVC.Annotations "local-path-provisioner/uid" }}{{ end }}'
+          groupPattern: '{{ if eq (index .PVC.Labels "openbao.org/cluster") "openbao-main" }}1000{{ else }}{{ index .PVC.Annotations "local-path-provisioner/gid" }}{{ end }}'
+          permPattern: '{{ if eq (index .PVC.Labels "openbao.org/cluster") "openbao-main" }}0700{{ else }}{{ index .PVC.Annotations "local-path-provisioner/perm" }}{{ end }}'
 
     configmap:
       setup: |-

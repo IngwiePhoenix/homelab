@@ -1,0 +1,33 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openbao-operator-helmrelease
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: openbao-operator
+  targetNamespace: openbao-operator-system
+  install:
+    crds: CreateReplace
+    createNamespace: true
+  upgrade:
+    crds: CreateReplace
+  chartRef:
+    kind: OCIRepository
+    name: openbao-operator-helmrepo
+    namespace: flux-system
+  values:
+    tenancy:
+      # One homelab cluster; the extra multi-tenant provisioner isn't needed.
+      mode: single
+      targetNamespace: openbao
+
+    controller:
+      replicas: 1
+
+    admissionPolicies:
+      enabled: true
+
+    # This deployment uses the existing Traefik IngressRoute, not Gateway API.
+    gatewayAPI:
+      enabled: false

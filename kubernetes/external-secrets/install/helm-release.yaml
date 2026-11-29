@@ -23,6 +23,12 @@ spec:
   values:
     revisionHistoryLimit: 2
 
+    # Vault-compatible PushSecret and ClusterSecretStore support for OpenBao.
+    processPushSecret: true
+    processClusterStore: true
+    rbac:
+      serviceAccountTokenCreate: true
+
     # NOTE: Not deploying the native Bitwarden SDK server, as Vaultwarden does not implement Bitwarden Secrets Manager.
     bitwarden-sdk-server:
       enabled: false

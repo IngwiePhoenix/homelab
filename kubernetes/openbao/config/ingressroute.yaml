@@ -10,7 +10,7 @@ spec:
     - match: Host(`openbao.birb.it`)
       kind: Rule
       services:
-        - name: openbao-active
+        - name: openbao-main-public
           port: 8200
           scheme: https
           serversTransport: openbao-backend-tls
