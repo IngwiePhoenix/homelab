@@ -1,11 +1,14 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  # Keep the existing namespace manifest in this inventory. Flux must not prune
+  # it during the Helm-to-operator replacement: that would also delete retained PVCs.
   - namespace.yaml
-  - openbao-ca.yaml
-  - openbao-ca-issuer.yaml
-  - openbao-server-certificate.yaml
-  - helm-repo.yaml
-  - helm-release.yaml
+  - bootstrap-password-generator.yaml
+  - bootstrap-password-external-secret.yaml
+  - auth-delegator.yaml
+  - eso-serviceaccount.yaml
+  - openbao-cluster.yaml
+  - eso-clustersecretstore.yaml
   - servers-transport.yaml
   - ingressroute.yaml

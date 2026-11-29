@@ -1,0 +1,28 @@
+# The operator's admission policy checks delegated "use" permission on an
+# explicitly selected StorageClass. Flux's kustomize-controller is the CR author.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: openbao-storageclass-user
+rules:
+  - apiGroups:
+      - storage.k8s.io
+    resources:
+      - storageclasses
+    resourceNames:
+      - openbao-bunker
+    verbs:
+      - use
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: openbao-storageclass-user
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: openbao-storageclass-user
+subjects:
+  - kind: ServiceAccount
+    name: kustomize-controller
+    namespace: flux-system

@@ -34,6 +34,21 @@ spec:
           groupPattern: '{{ index .PVC.Annotations "local-path-provisioner/gid" }}'
           permPattern: '{{ index .PVC.Annotations "local-path-provisioner/perm" }}'
 
+      # Operator-created PVCs do not carry the local-bunker ownership annotations.
+      # Use a dedicated class with private permissions matching OpenBao's UID/GID.
+      openbao-bunker:
+        sharedFileSystemPath: /mnt/bunker/Services/k0s
+        storageClass:
+          create: true
+          name: openbao-bunker
+          defaultClass: false
+          defaultVolumeType: hostPath
+          reclaimPolicy: Retain
+          pathPattern: '{{ .PVC.Namespace }}/{{ .PVC.Name }}/'
+          userPattern: "100"
+          groupPattern: "1000"
+          permPattern: "0700"
+
     configmap:
       setup: |-
         #!/bin/sh

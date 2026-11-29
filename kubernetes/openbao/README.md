@@ -1,193 +1,239 @@
 # OpenBao
 
-OpenBao is the central secrets service for workloads running outside the
-Kubernetes cluster. Kubernetes/ESO integration and Docker-host Agent
-configuration are deliberately left for a later change.
+OpenBao is the secrets authority for Kubernetes workloads and Docker hosts.
+This deployment uses the KubeBao OpenBao Operator to manage the server
+lifecycle instead of managing a hand-built StatefulSet.
 
-- UI and API: https://openbao.birb.it
-- Internal Service: `openbao-active.openbao.svc.cluster.local:8200`
-- Storage: Integrated Storage (Raft), three members
-- Persistent volumes: three 10Gi `local-bunker` PVCs
-- Server identity: UID `100`, GID `1000`
-- Helm chart: `openbao/openbao` `0.30.0`
-- Server image: `quay.io/openbao/openbao:2.7.3`
+- UI/API: https://openbao.birb.it
+- Internal API: `https://openbao-main-public.openbao.svc:8200`
+- Operator: KubeBao OpenBao Operator `0.7.0`, single-tenant mode
+- OpenBao server: `2.7.3`
+- Storage: Integrated Storage (Raft), three voters
+- Data PVCs: three 10Gi `openbao-bunker` claims
+- TLS: operator-managed CA and server certificates
+- Seal: operator-managed static auto-unseal
+- Bootstrap: native OpenBao self-initialization
 
-The chart and server image are pinned independently. The chart supports
-Kubernetes 1.30+, and this cluster runs k0s 1.37. The chart's default
-standalone mode is intentionally overridden with a three-member Raft cluster.
+## Why the Operator
 
-## Activation
+The Operator now owns the parts that were previously manual or hand-maintained:
 
-This component is staged and is not referenced from
-`kubernetes/kustomization.yaml`. When ready, add:
+- provisioning and reconciling the Raft StatefulSet, services and PVCs;
+- initial cluster initialization with OpenBao's native self-init configuration;
+- automatic unsealing after pod restarts using its static seal key;
+- TLS CA and server certificate provisioning and rotation;
+- Raft membership observation and lifecycle operations;
+- status conditions, upgrades, and optional backup/restore workflows.
+
+It is installed in single-tenant mode and watches only the `openbao` namespace.
+The separate multi-tenant provisioner is not deployed.
+
+## Security profile and seal-key custody
+
+This homelab uses the Operator's `Development` profile because no independent
+KMS, HSM or second OpenBao trust service is currently available. Static
+auto-unseal is enabled: the Operator generates an immutable 32-byte key in
+the Kubernetes Secret `openbao-main-unseal-key` and mounts it into the server
+pods.
+
+This removes manual Shamir unsealing after normal restarts, but the key lives
+inside Kubernetes and is protected by the cluster's Secret/etcd security
+boundary. It is **not** equivalent to a non-static external KMS. Anyone who
+can read that Secret (or an unprotected etcd backup) can obtain the seal key.
+Restrict Secret and etcd access, enable Kubernetes Secret encryption at rest,
+and keep an encrypted copy of the key outside the cluster. Never pre-create,
+edit, replace or delete the Operator-owned Secret; a replacement key cannot
+decrypt the existing Raft data.
+
+For an off-cluster backup, export the Secret to a protected temporary file
+and encrypt it with the existing SOPS/age workflow before storing it outside
+the cluster. Never add the plaintext Secret or its base64 data to Git.
+
+The Operator's `Hardened` profile deliberately rejects static sealing. Moving
+to that profile requires an independent trust root such as a cloud KMS, KMIP,
+HSM, or a separate OpenBao Transit service, plus External/ACME TLS and the
+rest of the Hardened contract. That is a separate security improvement, not
+something a Kubernetes Secret can substitute for.
+
+## Storage and failure domains
+
+The Operator creates three independent 10Gi ReadWriteOnce PVCs using the
+dedicated `openbao-bunker` StorageClass. The provisioner creates private
+directories with UID 100, GID 1000 and mode 0700, matching the OpenBao image.
+The existing `local-bunker` class relies on per-PVC annotations and therefore
+is not reused for these operator-created claims.
+
+**Important:** `openbao-bunker` currently points to the same shared NFS
+filesystem as `local-bunker`. Raft has three voters and can tolerate one
+voter being unavailable, but all three still share the NFS storage failure
+domain. An NFS outage or corrupted shared storage can therefore take out the
+whole cluster. For stronger availability and Raft semantics, move the voter
+PVCs to independent low-latency block storage on separate failure domains.
+
+The PVC retention policy is `Retain`. Deleting the OpenBaoCluster or its
+StatefulSet does not imply that the data claims are erased.
+
+## First initialization and human access
+
+The cluster initializes itself on first startup. No `bao operator init`,
+Shamir key shares, or manual unseal commands are required.
+
+The self-init configuration:
+
+1. enables KV v2 at `secret/`;
+2. enables the `userpass` authentication method;
+3. creates the `openbao-admin` policy and an initial `admin` user;
+4. enables Kubernetes authentication at `kubernetes/`;
+5. creates the least-privilege `eso-push` policy and role.
+
+The Operator's own OIDC/JWT setup is for its short-lived lifecycle credentials
+(upgrades, backups and related operations). It is **not** a human login method.
+The initial `admin` user is therefore created separately by self-init. Its
+64-character password is generated by ESO and temporarily stored in the
+`openbao-main-admin-bootstrap` Secret so the native self-init engine can read
+it without placing the password in Git or in the OpenBaoCluster custom
+resource.
+
+After the cluster is Ready, retrieve that initial password:
+
+```sh
+kubectl -n openbao get secret openbao-main-admin-bootstrap \
+  -o jsonpath='{.data.password}' | base64 -d
+echo
+```
+
+Sign in at https://openbao.birb.it and rotate the password immediately.
+Self-init is a one-time initialization process. After the cluster is
+initialized, the bootstrap password is no longer needed for pod restarts.
+
+To stop ESO from recreating the bootstrap credential after rotating it,
+remove the `bootstrap-password-external-secret.yaml` and
+`bootstrap-password-generator.yaml` resources from
+`kubernetes/openbao/kustomization.yaml` and the repository, reconcile Flux,
+then manually delete the orphaned `openbao-main-admin-bootstrap` Secret.
+
+OpenBao revokes the native bootstrap root token automatically during
+self-initialization. There is no root token stored in Kubernetes.
+
+## ESO integration
+
+ESO is configured to process Vault-compatible `PushSecret` resources and
+`ClusterSecretStore` resources. This deployment creates a ClusterSecretStore
+named `openbao` that connects to the OpenBao KV v2 mount using:
+
+- TLS verified against `openbao-main-tls-ca`;
+- Kubernetes authentication, not a long-lived static token;
+- the dedicated `openbao-eso-push` ServiceAccount;
+- the `eso-push` policy, scoped to `secret/kubernetes/*`.
+
+Use a path convention such as `kubernetes/<namespace>/<app>/<secret>`
+(relative to the `secret/` KV mount). Push only the fields needed by
+Docker-host deployments. The ESO identity can write to this namespace but
+does not have OpenBao administrator permissions.
+
+The Kubernetes-auth role uses TokenReview. The OpenBao server ServiceAccount
+is bound to `system:auth-delegator`. The Operator projects a short-lived
+ServiceAccount token and the cluster CA into the OpenBao container even
+though automatic token mounting is disabled. ESO requests a separate
+short-lived token with the `openbao` audience when authenticating to
+OpenBao.
+
+### Example PushSecret
+
+The following example illustrates how to publish one Kubernetes Secret to
+OpenBao. Adjust the source Secret name, keys and destination path to match
+the workload:
 
 ```yaml
-- openbao/flux.yaml
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: example-app-to-openbao
+  namespace: example-app
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  secretStoreRefs:
+    - name: openbao
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: example-app-secrets
+  data:
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: kubernetes/example-app/example-app
+          property: password
 ```
 
-No root Kustomization change or live cluster operation is included in this PR.
+This uses the PushSecret v1alpha1 API shipped with the pinned ESO chart
+2.15.0. Actual per-application PushSecret resources should live with those
+applications; the ClusterSecretStore itself is provisioned here.
 
-## TLS
+## Raft quorum and recovery
 
-A namespace-local cert-manager CA is created for OpenBao's API and Raft
-listeners. The server certificate includes the public hostname, active
-Service name, StatefulSet peer DNS names, and the loopback IP address.
+Three voting members require a quorum of two. One voter can be offline while
+the other two continue operating; two unavailable voters mean the cluster
+cannot commit Raft changes until quorum is restored. Auto-unseal handles
+normal pod restarts, but does not make a lost or corrupted storage volume
+reappear.
 
-The loopback IP is required because the Helm chart configures the in-pod CLI
-endpoint as `https://127.0.0.1:8200`. The CA certificate is mounted into each
-pod and `BAO_CACERT` is set for the server container, so `bao` CLI commands
-run inside a pod verify the private certificate without disabling TLS
-verification.
+The Operator provides health and Raft lifecycle reconciliation, and supports
+Autopilot configuration, scheduled snapshots and restore requests. This
+deployment does not yet configure an object-store backup target because no
+external S3-compatible destination and credentials have been selected.
+Do not consider the cluster protected until you have automated off-cluster
+snapshots and tested a restore.
 
-Traefik terminates the public connection using the existing wildcard
-`birb.it` certificate, then verifies its HTTPS connection to the OpenBao
-active Service using the private CA.
+## Migration from the Helm deployment
 
-The private CA key is stored in the `openbao-ca` Kubernetes Secret. Treat
-that Secret as a signing key: restrict access and include it in protected
-cluster backups. The public CA certificate is mounted into OpenBao pods for
-Raft peer discovery and is referenced by Traefik's ServersTransport.
+This PR is a **destructive replacement of the Helm-managed OpenBao workload**,
+not a data migration. The old Shamir-sealed Raft data will not be imported by
+the new cluster. The new cluster is deliberately named `openbao-main` so its
+PVCs do not collide with the old Helm PVCs.
 
-## First-time initialization
+The `openbao` Namespace is kept in both the operator and workload
+Kustomizations so it exists before the Operator installs its single-tenant
+RoleBinding. Keep both identical Namespace resources while both Flux
+Kustomizations have `prune: true`; do not delete the namespace as part of
+the teardown, because that would also delete retained PVCs and Kubernetes
+Secrets.
 
-The Helm release deploys all three StatefulSet members with persistent
-volumes. An init container checks the ownership of each `/openbao/data`
-volume and, when needed, repairs it to UID `100` / GID `1000` before the
-unprivileged OpenBao server starts. It has only the `CHOWN` and
-`DAC_OVERRIDE` capabilities and mounts only the data volume. The ownership
-check avoids recursively changing the volume on subsequent restarts.
+After merging:
 
-The StatefulSet intentionally uses the `OnDelete` update strategy. After a
-Helm change that modifies the pod template is reconciled, recreate the three
-pods one at a time so the updated init container runs against each existing
-claim. Wait for each replacement pod's init container to complete and the pod
-to become Ready before deleting the next one:
-
-```sh
-kubectl delete pod -n openbao openbao-1
-kubectl wait -n openbao --for=condition=Ready pod/openbao-1 --timeout=5m
-kubectl delete pod -n openbao openbao-2
-kubectl wait -n openbao --for=condition=Ready pod/openbao-2 --timeout=5m
-kubectl delete pod -n openbao openbao-0
-kubectl wait -n openbao --for=condition=Ready pod/openbao-0 --timeout=5m
-```
-
-OpenBao uses Shamir sealing. Initialization and unsealing are intentionally
-manual: unseal keys and the initial root token must never be stored in Git,
-Kubernetes manifests, shell history, or chat.
-
-1. Wait until the certificates are Ready and all three pods are Ready:
+1. Reconcile the updated root Kustomization. Flux prunes the old HelmRelease,
+   HelmRepository, cert-manager CA resources and old Traefik transport/route.
+   The Helm uninstall should retain the old StatefulSet data PVCs because the
+   previous Helm release used PVC retention.
+2. Check the old and new PVCs separately:
 
    ```sh
-   kubectl wait -n openbao --for=condition=Ready certificate/openbao-server-tls --timeout=5m
-   kubectl wait -n openbao --for=condition=Ready pod --all --timeout=10m
+   kubectl -n openbao get pvc
+   kubectl -n openbao get openbaocluster openbao-main
+   kubectl -n openbao get pods
    ```
 
-   The readiness probe deliberately treats sealed and uninitialized servers
-   as Ready. This allows the StatefulSet to start all three members before
-   the first member is initialized.
+3. Wait until `OpenBaoCluster/openbao-main` reports Available=True, the
+   ClusterSecretStore is Ready, and the new UI/API is reachable.
+4. Only after confirming the new cluster, delete the *old Helm-generated PVCs
+   by their exact names*. Do not use `kubectl delete pvc --all`, because that
+   would also delete the new operator-managed Raft volumes.
+5. Retrieve and rotate the initial admin password as described above; then
+   remove the temporary bootstrap resources.
 
-2. Check node 0 before initializing:
+No cluster resources or PVCs are deleted by creating this PR. Flux performs
+the replacement only after the change is merged and reconciled.
 
-   ```sh
-   kubectl exec -n openbao openbao-0 -- bao status
-   ```
+## Future Docker-host Agent flow
 
-   Continue only when it reports `Initialized: false`. If it is already
-   initialized, do not initialize it again; recover its existing unseal keys
-   and follow the normal unseal procedure.
+The next stage is to deploy one OpenBao Agent per Docker host, each with its
+own identity and narrowly scoped policy. The Agent should authenticate
+independently, retrieve only that host's secret paths, and render them to
+host-local files. Arcane Compose projects can then bind-mount those files or
+reference their paths without putting the secret values into Git.
 
-3. Initialize **only** node 0 and securely store all five key shares and the
-   initial root token offline:
-
-   ```sh
-   kubectl exec -it -n openbao openbao-0 -- bao operator init -key-shares=5 -key-threshold=3
-   ```
-
-   Initialization does not unseal the node. Node 0 remains sealed until the
-   next step is completed.
-
-4. Unseal node 0 by running the following command three times and entering a
-   different key share from the initialization output each time:
-
-   ```sh
-   kubectl exec -it -n openbao openbao-0 -- bao operator unseal
-   ```
-
-   Wait until `bao status` reports `Initialized: true` and `Sealed: false`
-   on node 0. This is the first Raft member and must be unsealed before the
-   other members can join.
-
-5. The other two members use the configured `retry_join` stanzas to discover
-   node 0 and join automatically. Do not initialize them and do not run
-   `operator raft join` manually. Check that each has joined (it should
-   report `Initialized: true`) before unsealing it:
-
-   ```sh
-   kubectl exec -n openbao openbao-1 -- bao status
-   kubectl exec -n openbao openbao-2 -- bao status
-   ```
-
-6. Unseal each joined member. Run the command three times per member, using
-   the same three distinct key shares from node 0's initialization output:
-
-   ```sh
-   kubectl exec -it -n openbao openbao-1 -- bao operator unseal
-   kubectl exec -it -n openbao openbao-2 -- bao operator unseal
-   ```
-
-7. Verify the cluster. Authenticate with the initial root token when prompted,
-   then list the Raft peers:
-
-   ```sh
-   kubectl exec -it -n openbao openbao-0 -- bao login
-   kubectl exec -n openbao openbao-0 -- bao operator raft list-peers
-   ```
-
-Before node 0 is initialized and unsealed, the `retry_join` log messages
-reporting `Vault is sealed` are expected: no member is yet able to answer a
-Raft bootstrap challenge. They should resolve after node 0 is initialized and
-unsealed. If they persist, check node 0's `bao status`, TLS trust, and the
-peer pod logs before changing or deleting any storage.
-
-Each member uses Shamir sealing and must be unsealed manually after a restart.
-The same threshold of key shares is used to unseal every member. Store the key
-shares and initial root token securely, separately from the cluster.
-
-## Backups and operations
-
-Use Raft snapshots and store them outside the cluster. For example, with an
-appropriately authenticated CLI session:
-
-```sh
-bao operator raft snapshot save openbao-raft.snap
-```
-
-Protect snapshots as secrets: they contain the encrypted OpenBao data store.
-Test restore procedures before relying on them.
-
-Do not scale the StatefulSet manually. Raft membership changes require
-OpenBao's `operator raft` procedures. Keep the three PVCs and their data when
-upgrading or replacing members.
-
-The PVC retention policy is intentionally set to `Retain`. Removing the
-Helm release or StatefulSet therefore does not by itself erase the Raft
-volumes. For a deliberate, destructive reset of a cluster whose data is no
-longer needed, delete the OpenBao PVCs as well (while the `openbao`
-namespace still exists):
-
-```sh
-kubectl delete pvc -n openbao --all
-```
-
-## Future integration
-
-The intended next steps are:
-
-1. Configure a Vault-compatible ESO PushSecret connection to OpenBao.
-2. Establish secret path and policy conventions for Docker hosts.
-3. Bootstrap one OpenBao Agent per Docker host with a distinct identity.
-4. Render selected secrets to host-local files consumed by Compose projects.
-
-No ESO PushSecret, AppRole, Docker-host Agent, or Arcane secret-variable
-integration is configured by this deployment.
+The Arcane Manager remains manager-only; the Docker hosts continue to run
+Arcane Agents. OpenBao Agent distribution, host authentication (for example
+AppRole or machine identity), templating, and Compose examples are not part of
+this deployment PR.

@@ -4,24 +4,37 @@ metadata:
   name: openbao
   namespace: flux-system
 spec:
-  interval: 1h
+  interval: 10m
   retryInterval: 1m
-  timeout: 15m
+  timeout: 30m
   sourceRef:
     kind: GitRepository
     name: homelab-repo
   path: ./kubernetes/openbao
   prune: true
   dependsOn:
-    - name: cert-manager-issuers
+    - name: openbao-operator
+    - name: external-secrets-install
     - name: local-path-provisioner
     - name: traefik-ingress
-  healthChecks:
-    - apiVersion: cert-manager.io/v1
-      kind: Certificate
-      name: openbao-server-tls
-      namespace: openbao
-    - apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
-      name: openbao-helmrelease
-      namespace: flux-system
+  wait: true
+  healthCheckExprs:
+    - apiVersion: kubebao.org/v1alpha1
+      kind: OpenBaoCluster
+      inProgress: >-
+        has(status.phase) && status.phase != "Failed"
+      failed: >-
+        has(status.phase) && status.phase == "Failed"
+      current: >-
+        has(status.conditions) &&
+        status.conditions.exists(e, e.type == "Available" && e.status == "True")
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      current: >-
+        has(status.conditions) &&
+        status.conditions.exists(e, e.type == "Ready" && e.status == "True")
+    - apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
+      current: >-
+        has(status.conditions) &&
+        status.conditions.exists(e, e.type == "Ready" && e.status == "True")

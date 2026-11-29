@@ -51,5 +51,6 @@ resources:
   - rsshub/flux.yaml
   - grocy/flux.yaml
   - filex/flux.yaml
+  - openbao-operator/flux.yaml
   - openbao/flux.yaml
   - arcane/flux.yaml

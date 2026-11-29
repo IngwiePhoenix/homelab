@@ -4,6 +4,6 @@ metadata:
   name: openbao-backend-tls
   namespace: openbao
 spec:
-  serverName: openbao-active.openbao.svc.cluster.local
+  serverName: openbao-main-public.openbao.svc
   rootCAsSecrets:
-    - openbao-server-tls
+    - openbao-main-tls-ca
