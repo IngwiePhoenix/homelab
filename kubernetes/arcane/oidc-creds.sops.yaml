@@ -4,29 +4,29 @@ metadata:
     name: oidc-creds
     namespace: arcane
 stringData:
-    ARCANE_AUTH_LOCAL_ENABLED: ENC[AES256_GCM,data:XlIcEA==,iv:yulwyVJhUtRtcWNAUgwNxaP8OAM6q9wtVIO9A4NdOFk=,tag:NVI+tOsLPE53K7ycg1eHWA==,type:str]
-    ARCANE_OIDC_ENABLED: ENC[AES256_GCM,data:nS5xlw==,iv:AYitomFgyYaGxrbC+wjzUapEY7/OcVpy6hqknEQJ7ac=,tag:ro/z3/+v01lNaj9mM9M/Fw==,type:str]
-    ARCANE_OIDC_CLIENT_ID: ENC[AES256_GCM,data:dboLkG2K,iv:HpWtvkW4+nX4v0F5MSHx7ZyekV4Di8XpnyD7VcmF6YA=,tag:i3MiSHSBHzCLdn0AvDlyMg==,type:str]
-    ARCANE_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:FuG89VGUV2o4Pl3bvV09M59pvMV7EcnpYPinUuJv5pY=,iv:QLet3YRVgtUwo6ssffGvDzyvEr7mDZ1ENtWy23GxrO0=,tag:EXjaN/te3IsDaduWbo8qlQ==,type:str]
-    ARCANE_OIDC_ISSUER_URL: ENC[AES256_GCM,data:Mn6rShdolBHWPDeYMOcpxzVqsXW82jBPrw==,iv:gYe9W3cGLRfJuQWIBCv0DWrNEY6ASSJ7HMSsvx9F/hE=,tag:asvWizCU37zvogytkdtoNg==,type:str]
-    ARCANE_OIDC_SCOPES: ENC[AES256_GCM,data:Meb4uqmoPpMCasrcMsogR61FeWRtjgIqg4Iw,iv:GmCCocevEO5j0sJR6W5mT1lXlR6hpTOosYGjpjcYBI4=,tag:pudyZkVivw+/qirhoVFzvw==,type:str]
-    ARCANE_OIDC_GROUPS_CLAIM: ENC[AES256_GCM,data:Fh07Ya+2,iv:YRRWJ+QmJ+EjrKj3UWs43h3yr76rTCziW1iKOy6i+w0=,tag:NmD5+RShYEksK3MUw8IXYQ==,type:str]
-    ARCANE_OIDC_MERGE_ACCOUNTS: ENC[AES256_GCM,data:6yVw0Q==,iv:QKmWn6OjIm3JMKJFg+X3Ne0SvHwRezYRPs7qygLzIds=,tag:mJItIKpHOKjFoAIh4WNppQ==,type:str]
-    ARCANE_OIDC_AUTO_REDIRECT_TO_PROVIDER: ENC[AES256_GCM,data:t+gGdg==,iv:mXWmq7YeWSnIWecKn4DNO/KtTdcJUEhT8Cq74hNHWmw=,tag:CouFgr5TohZLDNihu82PDg==,type:str]
-    ARCANE_OIDC_PROVIDER_NAME: ENC[AES256_GCM,data:g1dm5yR7INQ=,iv:B1TT2fWKKaPQ4WuYUYPDTvAkodwJQpcz0ZMMKyy3fsU=,tag:Lm1H4upW7DXE8Sij3E6yjA==,type:str]
-    ARCANE_OIDC_ROLE_MAPPINGS: ENC[AES256_GCM,data:3jg38sx8pqIINo/ovBHYdmsRZ38hHWfP/ymNk2ipsX4BlfXPfZTeuQfY5ps18AJAEbWUUQzIJSIByFPj6R33hQtO1sliAw6p,iv:gY80XWdIQ12vHC0pt6+glu8ldy/BoQekVJsdPTUyJT0=,tag:vifxiWNkDy3jXJNzWheedw==,type:str]
+    ARCANE_AUTH_LOCAL_ENABLED: ENC[AES256_GCM,data:5qBgQEo=,iv:1hMyEyYyucjwHXan6k2ue20y08g0l/rpRIXbIyNyiDw=,tag:sEzlyhFGaiIz/yap9Rgzjw==,type:str]
+    ARCANE_OIDC_ENABLED: ENC[AES256_GCM,data:Lwentg==,iv:EcJqDXDhzrZgLwNdGQBPuB9LHcH+zaE9vnIAfYFOtWg=,tag:S3kpmPALvmavNfak+t2EjQ==,type:str]
+    ARCANE_OIDC_CLIENT_ID: ENC[AES256_GCM,data:9z4iZnjK,iv:XQ0Rt5fz+a3nbEkEuQxlwMegqipdi83RvFe2GiQzKmY=,tag:jHEUEoSKI7WWi/sJOCq/sA==,type:str]
+    ARCANE_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:tjFPgqK050CdGRrCz0emG/1cJ6sAHSsnRD0vtsmh4KY=,iv:uNmGittsAFgX6gSoirDV5w+MWyHPMZQX2L58H4Gx3pk=,tag:/LH0/gDYsGdTybjPr9s9yw==,type:str]
+    ARCANE_OIDC_ISSUER_URL: ENC[AES256_GCM,data:es6U1xT9yKMIPqCjA2ySoL2nqD0NgaBZWg==,iv:FYFstM+Bud6OKG+2IpZQoS9ehNs8ldR4kkKC9jmJlyM=,tag:DWBbZKY7SC2JeclPCgRUew==,type:str]
+    ARCANE_OIDC_SCOPES: ENC[AES256_GCM,data:fIr2QkEcWbSkbVHIgiCWgzWLVaV1/3BQjlW2,iv:qOhbX8TXFOKY0T0CfwokP9xE7Px8VT3zpOr+Uy4hHYs=,tag:ecI7AOgC9wro/4G3EHd6Ug==,type:str]
+    ARCANE_OIDC_GROUPS_CLAIM: ENC[AES256_GCM,data:pxXuzRN6,iv:tkufSktekwca/XXPaw6bVabXELM5od68gcbe3VH2D1o=,tag:sl5cqAyzT9z6jr3LU0fpgg==,type:str]
+    ARCANE_OIDC_MERGE_ACCOUNTS: ENC[AES256_GCM,data:liCDhA==,iv:ojDbGS9Ret8CuCROBvqhJXel8naUuy1ggUrpwhrw3WM=,tag:4/cBrG8oY+mn937VjTNiZg==,type:str]
+    ARCANE_OIDC_AUTO_REDIRECT_TO_PROVIDER: ENC[AES256_GCM,data:0V+0nQ==,iv:m3VebcwRpupFArQkPS2Uw5FdWprvsVu/HeKWLuwLQC8=,tag:k+3afZvAE81H6MTRQD7kmA==,type:str]
+    ARCANE_OIDC_PROVIDER_NAME: ENC[AES256_GCM,data:hKTQKrHazAs=,iv:GClGNdfCe/D6Pj6xLyEJgjdsvjgOT7pPF9jsckr7i/A=,tag:yb68dAWQAJPr9s6IctHsSQ==,type:str]
+    ARCANE_OIDC_ROLE_MAPPINGS: ENC[AES256_GCM,data:bNzyzI0A2i8OPMMn8IRkhyzA/7dJuSiPtICg/ax6l3TwBRD9kFP51CoQSveZLOUYs1TxPA6QQ1SyA5wndG2FBLXwIhKeIpgt,iv:ymvvqw6FrGDGAv4taqeoRkPvyJ303oBkMormHZ2+vms=,tag:gpE697M86bFv2+tEmYlSJQ==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBoZ0xZeUw5bEVnSTBXeG1P
-            VCtyakJSd0NhSC9VbzVhNWVSQ3psYklOZHc0ClExRGtJb2NhdXY4cmxzUDU0a1dw
-            YmMramgzWUsxdFNSYlE4UXh1QytTaTgKLS0tIDRCeWVmeGN5eTNjQi9iU0J2a0RQ
-            dy9qbXVMRW1seVV4SDc1aC9aUFVrd1UKnQcUwgEqLF7Tzk0HA4j2KLwhAxRZs4Lm
-            rvNN0jxxq50F7ipQC2+oUaOtttMZ74IAppT2Sac+uORpbWMnRfadXA==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBiRjZtNjRWTGhKVlFhc3hM
+            Qlc0clRPRmo1Y3RTLzlnQUgrdCt0UVE5VndNCkRCNUlaT2xwN2h2d0JYOVFWVmlK
+            dTQrdHZLMGR2ckM0UDhJanBvaWdtaG8KLS0tIHdUVUpmeXdjVEJ1bXFyQjVNOUg1
+            Sk94UHYvSFcvTHVZejBEaEVJSERuUVkK8q2PNC0sz8VYlAmTSSWRX7AG4nFlG9I/
+            6GC0P9poND5Efz+fRuqIHBCn0NwCkU4To6yQFQLoodyTsByUa6cOcg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1xjn3s84lvkfgrrhxu3crl8xy08ysf4l7h9cudgz6ch8uvsq8jfnst3e7l8
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-11-29T13:25:58Z"
-    mac: ENC[AES256_GCM,data:/b7P+cHjqayNhZGC+rJakmtOytDOa3ygGy2s4q6jlefY5j0M8rWfwC8lzOMoTfMIsbKuF0fYHdz1h5p7RFwYY+IQKwnd0RQNVpPb0tgMEIg/YwOx/pV+j4LDNjA7CZeXU2yvIw7RI0BCQR6sF71sWI/cljqXX3VC0PN8ck/Tm0M=,iv:DpS42v4AF5UQtsprAAcq7k5vL6V8oBFV5rsIgl35zNY=,tag:1bgZv3z2fW9EVVo97KWI4A==,type:str]
+    lastmodified: "2026-11-29T13:32:42Z"
+    mac: ENC[AES256_GCM,data:Zp7dgkDkow5Nihvq7llA8RUNLPAPxE5S9whbnKYJfFjYr9g8tmpuhwX+c5I3J+kLOY/o//VeMnuNmsczjawIgT0JRHbWhPuDtTGw7mKpAdHxEpjJlxMpISxiI0KDx/a30pbz70Li8s/2Mw6B5FVS8+Bk5jyGqIEit4KQ+1S4j9M=,iv:sG2ktpsO2ajUaDVjuiU8ybFD2fjKlSO/XjJUFsM6wi4=,tag:DqOH8e9OhS8zIkrwrnl/2Q==,type:str]
     version: 3.13.3
