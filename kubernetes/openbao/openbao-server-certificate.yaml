@@ -14,6 +14,9 @@ spec:
   usages:
     - server auth
     - client auth
+  ipAddresses:
+    # The OpenBao Helm chart configures BAO_ADDR to use the loopback endpoint.
+    - 127.0.0.1
   dnsNames:
     - openbao.birb.it
     - openbao.openbao.svc
