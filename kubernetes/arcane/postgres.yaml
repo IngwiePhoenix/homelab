@@ -1,0 +1,27 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: arcane-db
+  namespace: arcane
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: arcane
+  masterRole: arcane-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: arcane-db-user
+  namespace: arcane
+spec:
+  mode: MANAGED
+  rolePrefix: arcane
+  privileges:
+    - privilege: OWNER
+      database:
+        name: arcane-db
+      generatedSecretName: arcane-db-creds
