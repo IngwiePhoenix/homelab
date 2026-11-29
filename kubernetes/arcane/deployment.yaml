@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arcane-app
+  namespace: arcane
+  labels:
+    app: arcane
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: arcane
+  template:
+    metadata:
+      labels:
+        app: arcane
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: arcane-pvc
+      containers:
+        - name: app
+          image: ghcr.io/getarcaneapp/manager:v3.2.0 # renovate: datasource=docker depName=ghcr.io/getarcaneapp/manager
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ARCANE_APP_URL
+              value: https://arcane.birb.it
+            - name: ARCANE_LOCAL_DOCKER_ENABLED
+              value: "false"
+            - name: ARCANE_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: arcane-env
+                  key: ARCANE_ENCRYPTION_KEY
+            - name: PUID
+              value: "65532"
+            - name: PGID
+              value: "65532"
+            - name: TZ
+              value: Europe/Berlin
+          ports:
+            - name: http
+              containerPort: 3552
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
