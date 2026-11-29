@@ -7,7 +7,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(\`openbao.birb.it\`)
+    - match: Host(`openbao.birb.it`)
       kind: Rule
       services:
         - name: openbao-main-public
