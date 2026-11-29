@@ -36,7 +36,7 @@ spec:
     server:
       image:
         repository: openbao/openbao
-        tag: "v2.7.3" # renovate: datasource=docker depName=quay.io/openbao/openbao
+        tag: "2.7.3" # renovate: datasource=docker depName=quay.io/openbao/openbao
         pullPolicy: IfNotPresent
 
       logLevel: info
