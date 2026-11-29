@@ -15,7 +15,6 @@ spec:
   dependsOn:
     - name: external-secrets-install
     - name: local-path-provisioner
-    - name: kro-rgd-valkey
     - name: traefik-ingress
   healthChecks:
     - apiVersion: external-secrets.io/v1

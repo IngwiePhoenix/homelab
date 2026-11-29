@@ -41,11 +41,6 @@ spec:
                 secretKeyRef:
                   name: arcane-env
                   key: ARCANE_ENCRYPTION_KEY
-            - name: ARCANE_ADMIN_STATIC_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: arcane-env
-                  key: ARCANE_ADMIN_STATIC_API_KEY
             - name: PUID
               value: "65532"
             - name: PGID

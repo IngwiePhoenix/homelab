@@ -8,7 +8,3 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml
-  - arcane-secret-sync-cm.yaml
-  - arcane-secret-sync-rbac.yaml
-  - arcane-secret-sync-state.yaml
-  - arcane-secret-sync-cronjob.yaml
