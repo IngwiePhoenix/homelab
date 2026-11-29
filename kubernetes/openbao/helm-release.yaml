@@ -1,0 +1,126 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openbao-helmrelease
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: openbao
+  targetNamespace: openbao
+  chart:
+    spec:
+      chart: openbao
+      version: "0.30.0"
+      interval: 1h
+      sourceRef:
+        kind: HelmRepository
+        name: openbao-helmrepo
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    global:
+      enabled: true
+      tlsDisable: false
+
+    injector:
+      enabled: false
+
+    csi:
+      enabled: false
+
+    server:
+      image:
+        repository: openbao/openbao
+        tag: "v2.7.3" # renovate: datasource=docker depName=quay.io/openbao/openbao
+        pullPolicy: IfNotPresent
+
+      logLevel: info
+      logFormat: json
+      updateStrategyType: OnDelete
+
+      dataStorage:
+        enabled: true
+        size: 10Gi
+        storageClass: local-bunker
+        accessMode: ReadWriteOnce
+
+      persistentVolumeClaimRetentionPolicy:
+        whenDeleted: Retain
+        whenScaled: Retain
+
+      volumes:
+        - name: openbao-server-tls
+          secret:
+            secretName: openbao-server-tls
+        - name: openbao-ca
+          secret:
+            secretName: openbao-ca
+
+      volumeMounts:
+        - name: openbao-server-tls
+          mountPath: /openbao/tls
+          readOnly: true
+        - name: openbao-ca
+          mountPath: /openbao/ca
+          readOnly: true
+
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+
+      ha:
+        enabled: true
+        replicas: 3
+        apiAddr: https://openbao-active.openbao.svc.cluster.local:8200
+        raft:
+          enabled: true
+          setNodeId: true
+          config: |
+            ui = true
+
+            listener "tcp" {
+              address = "[::]:8200"
+              cluster_address = "[::]:8201"
+              tls_cert_file = "/openbao/tls/tls.crt"
+              tls_key_file = "/openbao/tls/tls.key"
+            }
+
+            storage "raft" {
+              path = "/openbao/data"
+
+              retry_join {
+                leader_api_addr = "https://openbao-0.openbao-internal.openbao.svc.cluster.local:8200"
+                leader_ca_cert_file = "/openbao/ca/tls.crt"
+              }
+
+              retry_join {
+                leader_api_addr = "https://openbao-1.openbao-internal.openbao.svc.cluster.local:8200"
+                leader_ca_cert_file = "/openbao/ca/tls.crt"
+              }
+
+              retry_join {
+                leader_api_addr = "https://openbao-2.openbao-internal.openbao.svc.cluster.local:8200"
+                leader_ca_cert_file = "/openbao/ca/tls.crt"
+              }
+            }
+
+            service_registration "kubernetes" {}
+
+      service:
+        enabled: true
+        type: ClusterIP
+        port: 8200
+        publishNotReadyAddresses: true
+        active:
+          enabled: true
+        standby:
+          enabled: true

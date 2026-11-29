@@ -1,0 +1,9 @@
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: openbao-backend-tls
+  namespace: openbao
+spec:
+  serverName: openbao-active.openbao.svc.cluster.local
+  rootCAsSecrets:
+    - openbao-server-tls
