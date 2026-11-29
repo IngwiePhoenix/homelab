@@ -11,6 +11,9 @@ spec:
     - match: Host(`arcane.birb.it`) && Path(`/api/tunnel/connect`) && Method(`POST`) && HeaderRegexp(`Content-Type`, `^application/grpc`)
       kind: Rule
       priority: 100
+      respondingTimeouts:
+        readTimeout: 0s
+        writeTimeout: 0s
       services:
         - name: arcane-svc
           port: http
