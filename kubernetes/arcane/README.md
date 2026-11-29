@@ -42,6 +42,30 @@ they do not need an inbound listener exposed.
 The manager has `ARCANE_LOCAL_DOCKER_ENABLED=false`, so it never needs access
 to a Kubernetes node's Docker socket.
 
+## Git-to-Arcane-to-Docker flow
+
+Agent enrollment alone does not create a Git deployment. Configure Arcane Git
+Sync once after both agents have joined:
+
+1. Under **Git Syncs → Git Repositories**, add
+   `https://github.com/IngwiePhoenix/homelab`. Configure credentials only if
+   your repository access policy requires them.
+2. Under **Git Syncs → Add Sync**, select the first agent and create a **Pull**
+   sync from branch `master`.
+3. Set the Compose file path to
+   `docker/traefik-kop/compose.yaml`, with the sync/project name
+   `traefik-kop`. Enable **Auto Sync** and choose the desired interval.
+4. Repeat the Pull sync for the second agent. Keep both projects on the same
+   branch and Compose path.
+
+The global `VALKEY_PASSWORD` variable is synced to both agents independently
+of these project syncs. Arcane resolves it from the agent's `.env.global`
+when it deploys the Git-synced Compose project. This keeps the password out of
+the repository while Flux remains responsible for Kubernetes workloads.
+
+See the upstream [Arcane Git Sync guide](https://getarcane.app/docs/docker/git-sync)
+for repository authentication and sync options.
+
 ## Kubernetes-to-Docker secret synchronization
 
 The existing `docker/traefik-kop/compose.yaml` already consumes
