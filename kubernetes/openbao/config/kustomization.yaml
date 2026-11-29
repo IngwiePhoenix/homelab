@@ -1,8 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  # Keep the existing namespace manifest in this inventory. Flux must not prune
-  # it during the Helm-to-operator replacement: that would also delete retained PVCs.
+  # Retain this Namespace in the config inventory during the Helm-to-operator handover.
   - namespace.yaml
   - bootstrap-password-generator.yaml
   - bootstrap-password-external-secret.yaml

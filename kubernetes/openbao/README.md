@@ -2,7 +2,14 @@
 
 OpenBao is the secrets authority for Kubernetes workloads and Docker hosts.
 This deployment uses the KubeBao OpenBao Operator to manage the server
-lifecycle instead of managing a hand-built StatefulSet.
+lifecycle instead of managing a hand-built StatefulSet. It follows the
+repository's split-component layout: `install/` deploys the Operator, while
+`config/` creates the OpenBao cluster and its ESO/Ingress integration.
+
+The Flux resources are `openbao-install` and `openbao-config`, defined together
+in `kubernetes/openbao/flux.yaml`. ESO itself is installed independently by
+`external-secrets-install`; OpenBao-specific ESO resources live in the OpenBao
+`config/` component, not in `external-secrets/config/`.
 
 - UI/API: https://openbao.birb.it
 - Internal API: `https://openbao-main-public.openbao.svc:8200`
@@ -109,7 +116,7 @@ initialized, the bootstrap password is no longer needed for pod restarts.
 To stop ESO from recreating the bootstrap credential after rotating it,
 remove the `bootstrap-password-external-secret.yaml` and
 `bootstrap-password-generator.yaml` resources from
-`kubernetes/openbao/kustomization.yaml` and the repository, reconcile Flux,
+`kubernetes/openbao/config/kustomization.yaml` and the repository, reconcile Flux,
 then manually delete the orphaned `openbao-main-admin-bootstrap` Secret.
 
 OpenBao revokes the native bootstrap root token automatically during
@@ -193,12 +200,12 @@ not a data migration. The old Shamir-sealed Raft data will not be imported by
 the new cluster. The new cluster is deliberately named `openbao-main` so its
 PVCs do not collide with the old Helm PVCs.
 
-The `openbao` Namespace is kept in both the operator and workload
-Kustomizations so it exists before the Operator installs its single-tenant
-RoleBinding. Keep both identical Namespace resources while both Flux
-Kustomizations have `prune: true`; do not delete the namespace as part of
-the teardown, because that would also delete retained PVCs and Kubernetes
-Secrets.
+The `openbao` Namespace is included in both the install and config
+Kustomization inventories so it exists before the Operator installs its
+single-tenant RoleBinding. Keep both identical Namespace resources while
+both Flux Kustomizations have `prune: true`; do not delete the namespace as
+part of the teardown, because that would also delete retained PVCs and
+Kubernetes Secrets.
 
 After merging:
 
