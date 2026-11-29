@@ -49,6 +49,21 @@ starts. It has only the `CHOWN` and `DAC_OVERRIDE` capabilities and mounts
 only the data volume. The ownership check avoids recursively changing the
 volume on subsequent restarts.
 
+The StatefulSet intentionally uses the `OnDelete` update strategy. After this
+Helm change is reconciled, recreate the three pods one at a time so the updated
+init container runs against each existing claim. Wait for each replacement
+pod's init container to complete and the pod to become Ready before deleting
+the next one:
+
+```sh
+kubectl delete pod -n openbao openbao-1
+kubectl wait -n openbao --for=condition=Ready pod/openbao-1 --timeout=5m
+kubectl delete pod -n openbao openbao-2
+kubectl wait -n openbao --for=condition=Ready pod/openbao-2 --timeout=5m
+kubectl delete pod -n openbao openbao-0
+kubectl wait -n openbao --for=condition=Ready pod/openbao-0 --timeout=5m
+```
+
 OpenBao must still be initialized and unsealed manually. Do not put unseal keys or the root
 token in Git, Kubernetes manifests, shell history, or chat.
 
