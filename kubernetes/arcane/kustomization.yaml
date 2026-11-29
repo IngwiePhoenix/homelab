@@ -6,6 +6,7 @@ resources:
   - arcane-env-external-secret.yaml
   - postgres.yaml
   - pvc.yaml
+  - oidc-creds.sops.yaml
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml

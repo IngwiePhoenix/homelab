@@ -52,6 +52,8 @@ spec:
         - name: app
           image: ghcr.io/getarcaneapp/manager:v3.2.0 # renovate: datasource=docker depName=ghcr.io/getarcaneapp/manager
           imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef: { name: oidc-creds }
           env:
             - name: ARCANE_APP_URL
               value: https://arcane.birb.it
