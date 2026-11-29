@@ -73,13 +73,15 @@ KRO Valkey resource graph naming rule. The job expects:
 - Secret: `traefik-auth`
 - Data key: `password`
 
-That is the generated Secret for a KRO `Valkey` resource named `traefik`.
+That is the generated Secret if the KRO `Valkey` resource is named `traefik`.
 The CRD template produces `<resource-name>-auth`, with the main user password
-stored under `password`. Confirm that this is the name of the live Secret
-before enabling the component. If the live resource uses a different name,
-update both the `resourceNames` entry in
-`arcane-secret-sync-rbac.yaml` and the three `VALKEY_SECRET_*` environment
-values in `arcane-secret-sync-cronjob.yaml` before activation.
+stored under `password`. The current Git-tracked `traefik/ingress` Kustomization
+does not declare this Valkey resource, so the exact live Secret name has not
+been verified from Git. Before enabling the component, confirm it with
+`kubectl -n traefik-ingress get secret traefik-auth` (or inspect the live
+Valkey resource). If it uses a different name or namespace, update the
+`resourceNames` entry in `arcane-secret-sync-rbac.yaml` and the corresponding
+`VALKEY_SECRET_*` environment values in `arcane-secret-sync-cronjob.yaml`.
 
 The variable is scoped to all Arcane agents so both Docker hosts receive it,
 including agents enrolled later. If unrelated agents are added to this Arcane
