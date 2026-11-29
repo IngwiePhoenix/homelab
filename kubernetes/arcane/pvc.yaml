@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: arcane-pvc
+  namespace: arcane
+  labels:
+    app: arcane
+  annotations:
+    local-path-provisioner/uid: "65532"
+    local-path-provisioner/gid: "65532"
+    local-path-provisioner/perm: "0700"
+spec:
+  storageClassName: local-bunker
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi

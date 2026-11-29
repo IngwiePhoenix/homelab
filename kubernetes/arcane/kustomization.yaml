@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - arcane-secret-generator.yaml
+  - arcane-env-external-secret.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingressroute.yaml
+  - arcane-secret-sync-cm.yaml
+  - arcane-secret-sync-rbac.yaml
+  - arcane-secret-sync-state.yaml
+  - arcane-secret-sync-cronjob.yaml
