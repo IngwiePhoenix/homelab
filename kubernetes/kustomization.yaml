@@ -10,6 +10,9 @@ resources:
   - local-path-provisioner/flux.yaml
   - rclone-csi/flux.yaml
 
+  # Special access
+  - docker-host-reader/flux.yaml
+
   # Base:
   - renovate-operator/flux.yaml
   - cert-manager/flux.yaml
