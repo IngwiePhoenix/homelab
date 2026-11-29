@@ -26,18 +26,26 @@ spec:
     - kustomize:
         patches:
           - target:
+              group: apps
               version: v1
               kind: Deployment
-              labelSelector: app.kubernetes.io/name=filex
+              name: filex-filex
             patch: |
-              - op: add
-                path: /spec/template/spec/containers/0/env/-
-                value:
-                  name: FILEX_SECRET_KEY
-                  valueFrom:
-                    secretKeyRef:
-                      name: filex-env
-                      key: password
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: filex-filex
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: filex
+                        env:
+                          - name: FILEX_SECRET_KEY
+                            valueFrom:
+                              secretKeyRef:
+                                name: filex-env
+                                key: password
   values:
     image:
       repository: ghcr.io/brf-tech/filex
