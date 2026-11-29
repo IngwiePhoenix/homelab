@@ -5,6 +5,8 @@ metadata:
   namespace: arcane
   labels:
     app: arcane
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   revisionHistoryLimit: 3
@@ -23,6 +25,25 @@ spec:
       securityContext:
         fsGroup: 65532
         fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        - name: wait-for-postgres
+          image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          imagePullPolicy: IfNotPresent
+          args:
+            - postgres
+            - postgres://$(LOGIN):$(PASSWORD)@$(HOST):$(PORT)/$(DATABASE)
+            - --timeout
+            - 10m
+          envFrom:
+            - secretRef:
+                name: arcane-db-creds
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -47,6 +68,33 @@ spec:
               value: "65532"
             - name: TZ
               value: Europe/Berlin
+            - name: PG_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: arcane-db-creds
+                  key: HOST
+            - name: PG_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: arcane-db-creds
+                  key: PORT
+            - name: PG_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: arcane-db-creds
+                  key: DATABASE
+            - name: PG_LOGIN
+              valueFrom:
+                secretKeyRef:
+                  name: arcane-db-creds
+                  key: LOGIN
+            - name: PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: arcane-db-creds
+                  key: PASSWORD
+            - name: ARCANE_DATABASE_URL
+              value: "postgres://$(PG_LOGIN):$(PG_PASSWORD)@$(PG_HOST):$(PG_PORT)/$(PG_DATABASE)"
           ports:
             - name: http
               containerPort: 3552
