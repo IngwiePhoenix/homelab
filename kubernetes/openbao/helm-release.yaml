@@ -47,6 +47,12 @@ spec:
       logFormat: json
       updateStrategyType: OnDelete
 
+      # The chart defaults BAO_ADDR to https://127.0.0.1:8200. Trust the
+      # namespace-local CA for in-pod CLI calls; the server certificate
+      # includes 127.0.0.1 as an IP SAN.
+      extraEnvironmentVars:
+        BAO_CACERT: /openbao/ca/tls.crt
+
       # local-bunker is backed by hostPath volumes. It does not apply fsGroup
       # ownership changes, so correct the provisioned volume before the server
       # starts. The check makes this a one-time ownership repair per PVC.
