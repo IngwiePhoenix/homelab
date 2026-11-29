@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: openbao-ir
+  namespace: openbao
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`openbao.birb.it`)
+      kind: Rule
+      services:
+        - name: openbao-active
+          port: 8200
+          scheme: https
+          serversTransport: openbao-backend-tls
