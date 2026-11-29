@@ -200,12 +200,11 @@ not a data migration. The old Shamir-sealed Raft data will not be imported by
 the new cluster. The new cluster is deliberately named `openbao-main` so its
 PVCs do not collide with the old Helm PVCs.
 
-The `openbao` Namespace is included in both the install and config
-Kustomization inventories so it exists before the Operator installs its
-single-tenant RoleBinding. Keep both identical Namespace resources while
-both Flux Kustomizations have `prune: true`; do not delete the namespace as
-part of the teardown, because that would also delete retained PVCs and
-Kubernetes Secrets.
+The `openbao` Namespace is owned only by `openbao-install`, so there is one
+Flux inventory responsible for it. `openbao-config` depends on the install
+Kustomization and therefore applies only after the namespace and Operator
+are ready. Do not delete the namespace as part of the teardown, because
+that would also delete retained PVCs and Kubernetes Secrets.
 
 After merging:
 
