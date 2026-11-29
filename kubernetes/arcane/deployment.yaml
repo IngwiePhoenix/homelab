@@ -80,8 +80,6 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
             failureThreshold: 3
-          securityContext:
-            allowPrivilegeEscalation: false
           resources:
             requests:
               cpu: 100m
