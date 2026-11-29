@@ -7,8 +7,20 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`arcane.birb.it`)
+    # gRPC tunnel
+    - match: Host(`arcane.birb.it`) && Path(`/api/tunnel/connect`) && Method(`POST`) && HeaderRegexp(`Content-Type`, `^application/grpc`)
       kind: Rule
+      priority: 100
       services:
         - name: arcane-svc
           port: http
+          scheme: h2c
+
+    # Regular HTTP and WebSocket traffic
+    - match: Host(`arcane.birb.it`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: arcane-svc
+          port: http
+          scheme: http
