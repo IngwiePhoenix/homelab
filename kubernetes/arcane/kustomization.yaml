@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - arcane-secret-generator.yaml
   - arcane-env-external-secret.yaml
+  - postgres.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml

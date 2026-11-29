@@ -15,6 +15,7 @@ spec:
   dependsOn:
     - name: external-secrets-install
     - name: local-path-provisioner
+    - name: postgres-instance
     - name: traefik-ingress
   healthChecks:
     - apiVersion: external-secrets.io/v1
