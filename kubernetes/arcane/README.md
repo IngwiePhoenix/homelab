@@ -46,20 +46,23 @@ to a Kubernetes node's Docker socket.
 
 The existing `docker/traefik-kop/compose.yaml` already consumes
 `VALKEY_PASSWORD` through `${VALKEY_PASSWORD}` as `REDIS_PASS`. This
-component reconciles that variable into Arcane using the supported global
-Variables API:
+component reconciles that variable into Arcane using its global Variables API:
 
 1. Every five minutes, the sync CronJob reads the source Kubernetes Secret.
 2. It creates or updates the Arcane variable `VALKEY_PASSWORD`, marks it as
    **Secret**, disables container-wide injection, and scopes it to all agents.
 3. Arcane distributes the value to each enrolled agent's `.env.global`, where
    Compose can substitute it into the existing project file.
+4. The job explicitly requests a variable sync every run, so an agent that was
+   offline during a prior sync receives the current value after it reconnects.
 
 The sync job never writes the Valkey password to its logs, its ConfigMap, or
 its own environment. It reads the value directly from the Kubernetes API and
-sends it to Arcane over the in-cluster Service. Kubernetes RBAC grants its
-ServiceAccount `get` access to exactly one source Secret and `get/patch`
-access to its own non-sensitive sync-state ConfigMap.
+sends it to Arcane over the in-cluster ClusterIP Service. Kubernetes RBAC
+grants its ServiceAccount `get` access to exactly one source Secret and
+`get/patch` access to its own non-sensitive sync-state ConfigMap. The
+CronJob-to-Manager leg uses HTTP within the cluster network; the Manager-to-Agent
+connection uses Arcane's authenticated outbound agent tunnel.
 
 ### Valkey source Secret
 
@@ -72,8 +75,9 @@ KRO Valkey resource graph naming rule. The job expects:
 
 That is the generated Secret for a KRO `Valkey` resource named `traefik`.
 The CRD template produces `<resource-name>-auth`, with the main user password
-stored under `password`. If the live resource uses a different name, update
-both the `resourceNames` entry in
+stored under `password`. Confirm that this is the name of the live Secret
+before enabling the component. If the live resource uses a different name,
+update both the `resourceNames` entry in
 `arcane-secret-sync-rbac.yaml` and the three `VALKEY_SECRET_*` environment
 values in `arcane-secret-sync-cronjob.yaml` before activation.
 
@@ -84,12 +88,12 @@ agent scoping if that topology changes.
 
 ### Host-side file permissions
 
-Arcane Variables are encrypted in Arcane's database and in transit, but
-Arcane writes their values as plaintext to each agent's `.env.global` file
-for Compose interpolation. Protect the host's Arcane projects directory and
-that file with host-level permissions (for example, make the project directory
-private to the Docker/Arcane service account). Keep it out of backups or
-support bundles that are not protected to the same standard.
+Arcane stores secret variables encrypted in its database. It writes their
+values as plaintext to each agent's `.env.global` file for Compose
+interpolation. Protect the host's Arcane projects directory and that file with
+host-level permissions (for example, make the project directory private to
+the Docker/Arcane service account). Keep it out of backups or support bundles
+that are not protected to the same standard.
 
 The static API key used by the sync job is an admin key because Arcane exposes
 `ARCANE_ADMIN_STATIC_API_KEY` as its declarative automation credential. It
