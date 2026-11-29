@@ -1,0 +1,14 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: docker-host-reader-crb
+  labels:
+    app.kubernetes.io/name: docker-host-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: docker-host-reader-cr
+subjects:
+  - kind: ServiceAccount
+    name: docker-host-reader
+    namespace: external-access
