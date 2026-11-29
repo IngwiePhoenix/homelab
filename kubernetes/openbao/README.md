@@ -91,7 +91,8 @@ The self-init configuration:
 2. enables the `userpass` authentication method;
 3. creates the `openbao-admin` policy and an initial `admin` user;
 4. enables Kubernetes authentication at `kubernetes/`;
-5. creates the least-privilege `eso-push` policy and role.
+5. enables AppRole authentication at `approle/` for Docker-host Agents;
+6. creates the ESO push policy and Kubernetes-auth role.
 
 The Operator's own OIDC/JWT setup is for its short-lived lifecycle credentials
 (upgrades, backups and related operations). It is **not** a human login method.
@@ -116,8 +117,8 @@ initialized, the bootstrap password is no longer needed for pod restarts.
 To stop ESO from recreating the bootstrap credential after rotating it,
 remove the `bootstrap-password-external-secret.yaml` and
 `bootstrap-password-generator.yaml` resources from
-`kubernetes/openbao/config/kustomization.yaml` and the repository, reconcile Flux,
-then manually delete the orphaned `openbao-main-admin-bootstrap` Secret.
+`kubernetes/openbao/config/kustomization.yaml` and the repository, reconcile
+Flux, then manually delete the orphaned `openbao-main-admin-bootstrap` Secret.
 
 OpenBao revokes the native bootstrap root token automatically during
 self-initialization. There is no root token stored in Kubernetes.
@@ -131,12 +132,13 @@ named `openbao` that connects to the OpenBao KV v2 mount using:
 - TLS verified against `openbao-main-tls-ca`;
 - Kubernetes authentication, not a long-lived static token;
 - the dedicated `openbao-eso-push` ServiceAccount;
-- the `eso-push` policy, scoped to `secret/kubernetes/*`.
+- the `eso-push` policy, which can publish to
+  `secret/kubernetes/*` and `secret/docker/*`.
 
-Use a path convention such as `kubernetes/<namespace>/<app>/<secret>`
-(relative to the `secret/` KV mount). Push only the fields needed by
-Docker-host deployments. The ESO identity can write to this namespace but
-does not have OpenBao administrator permissions.
+Use `kubernetes/<namespace>/<app>/<secret>` for Kubernetes-side secrets and
+`docker/<host>/<app>/<secret>` for values that a Docker host should retrieve.
+These paths are relative to the `secret/` KV mount. The ESO identity can write
+under these prefixes but does not have OpenBao administrator permissions.
 
 The Kubernetes-auth role uses TokenReview. The OpenBao server ServiceAccount
 is bound to `system:auth-delegator`. The Operator projects a short-lived
@@ -145,17 +147,18 @@ though automatic token mounting is disabled. ESO requests a separate
 short-lived token with the `openbao` audience when authenticating to
 OpenBao.
 
-### Example PushSecret
+### Example: push a multi-key database credential
 
-The following example illustrates how to publish one Kubernetes Secret to
-OpenBao. Adjust the source Secret name, keys and destination path to match
-the workload:
+A Kubernetes Secret named `example-app-db-creds` in namespace
+`example-app` contains three data keys: `database`, `username`, and
+`password`. One PushSecret can write all three properties into the same
+OpenBao KV record:
 
 ```yaml
 apiVersion: external-secrets.io/v1alpha1
 kind: PushSecret
 metadata:
-  name: example-app-to-openbao
+  name: example-app-db-to-openbao
   namespace: example-app
 spec:
   refreshInterval: 1h
@@ -165,18 +168,303 @@ spec:
       kind: ClusterSecretStore
   selector:
     secret:
-      name: example-app-secrets
+      name: example-app-db-creds
   data:
+    - match:
+        secretKey: database
+        remoteRef:
+          remoteKey: docker/host-01/example-db
+          property: database
+    - match:
+        secretKey: username
+        remoteRef:
+          remoteKey: docker/host-01/example-db
+          property: username
     - match:
         secretKey: password
         remoteRef:
-          remoteKey: kubernetes/example-app/example-app
+          remoteKey: docker/host-01/example-db
           property: password
 ```
 
-This uses the PushSecret v1alpha1 API shipped with the pinned ESO chart
-2.15.0. Actual per-application PushSecret resources should live with those
+All three mappings use the same `remoteKey`; the `property` values become
+separate keys in that one KV v2 secret. The resulting record can be read using
+`bao kv get -mount=secret docker/host-01/example-db`. This uses the
+PushSecret v1alpha1 API shipped with the pinned ESO chart `2.15.0`.
+
+Actual per-application PushSecret resources should live with those
 applications; the ClusterSecretStore itself is provisioned here.
+
+## Docker-host OpenBao Agent
+
+Run one OpenBao Agent per Docker host. Each host gets its own AppRole and a
+read-only policy restricted to `secret/data/docker/<host>/*`. Do not reuse one
+AppRole SecretID across hosts.
+
+The Agent uses AppRole auto-authentication, keeps the renewable OpenBao token
+in memory, and renders selected KV v2 fields into files under
+`/var/lib/openbao`. There is no Agent listener or token sink in this
+file-rendering setup, so application containers do not receive the Agent token.
+
+### 1. Create a host-scoped AppRole
+
+The `approle/` auth method is enabled by self-init. Log in to OpenBao as an
+administrator and create a policy and role for each Docker host. Replace
+`host-01` with a stable, unique host identifier:
+
+```sh
+bao policy write docker-host-01 - <<'HCL'
+path "secret/data/docker/host-01/*" {
+  capabilities = ["read"]
+}
+HCL
+
+bao write auth/approle/role/docker-host-01 \
+  bind_secret_id=true \
+  token_policies="docker-host-01" \
+  token_ttl=1h \
+  token_max_ttl=4h \
+  token_num_uses=0 \
+  secret_id_ttl=0 \
+  secret_id_num_uses=0
+
+# RoleID is an identifier, not a password.
+bao read -field=role_id auth/approle/role/docker-host-01/role-id
+
+# Create a single-use, five-minute wrapping token for initial delivery.
+bao write -wrap-ttl=5m -field=wrapping_token -f \
+  auth/approle/role/docker-host-01/secret-id
+```
+
+The unlimited SecretID TTL/use count lets the Agent re-authenticate after its
+token expires and lets the service start after a host reboot. Protect the
+resulting SecretID on the Docker host as a long-lived machine credential.
+Response wrapping protects its delivery, but does not encrypt the final
+SecretID once it is stored locally. Rotate it when the host is rebuilt or
+decommissioned, and revoke the old SecretID using its accessor.
+
+Transfer the RoleID and the wrapping token to the Docker host over a secure
+provisioning channel. On that host, unwrap the token once and save the raw
+SecretID in a root-managed file that the Agent's numeric UID can read:
+
+```sh
+sudo install -d -o root -g root -m 0700 /etc/openbao
+
+# Assume the wrapped token is supplied through OPENBAO_SECRET_ID_WRAP.
+umask 077
+bao unwrap -field=secret_id "$OPENBAO_SECRET_ID_WRAP" \
+  | sudo tee /etc/openbao/secret-id >/dev/null
+
+# Install the RoleID in /etc/openbao/role-id as well.
+# Set ownership to the numeric UID/GID used by the OpenBao image.
+sudo chown "$OPENBAO_UID:$OPENBAO_GID" /etc/openbao/secret-id /etc/openbao/role-id
+sudo chmod 0400 /etc/openbao/secret-id
+sudo chmod 0440 /etc/openbao/role-id
+```
+
+Keep `/etc/openbao` out of Git and backups that are not encrypted. The raw
+SecretID must remain available so Agent can authenticate again after a
+container restart; the Agent configuration below disables its default
+delete-after-read behavior.
+
+### 2. Configure Agent templates
+
+Create `/etc/openbao/agent.hcl`. This example renders three separate files
+from the three-key secret created in the PushSecret example:
+
+```hcl
+vault {
+  address = "https://openbao.birb.it"
+}
+
+auto_auth {
+  method {
+    type      = "approle"
+    mount_path = "auth/approle"
+
+    config = {
+      role_id_file_path              = "/etc/openbao/role-id"
+      secret_id_file_path            = "/run/secrets/openbao-agent-secret-id"
+      remove_secret_id_file_after_reading = false
+    }
+  }
+}
+
+template_config {
+  static_secret_render_interval = "5m"
+  exit_on_retry_failure         = true
+}
+
+template {
+  contents = "{{- with secret \"secret/data/docker/host-01/example-db\" -}}{{ .Data.data.database }}{{- end -}}"
+  destination = "/var/lib/openbao/example-app/database"
+  perms       = "0440"
+  error_on_missing_key = true
+}
+
+template {
+  contents = "{{- with secret \"secret/data/docker/host-01/example-db\" -}}{{ .Data.data.username }}{{- end -}}"
+  destination = "/var/lib/openbao/example-app/username"
+  perms       = "0440"
+  error_on_missing_key = true
+}
+
+template {
+  contents = "{{- with secret \"secret/data/docker/host-01/example-db\" -}}{{ .Data.data.password }}{{- end -}}"
+  destination = "/var/lib/openbao/example-app/password"
+  perms       = "0440"
+  error_on_missing_key = true
+}
+```
+
+Keep the server's TLS verification enabled. The public `openbao.birb.it`
+endpoint should validate against the Docker host's normal CA trust store; if
+you use a private CA instead, mount that CA and configure the Agent's
+`vault.ca_cert`. Do not use `tls_skip_verify`.
+
+Agent templates are explicit: each secret path/key that should be rendered
+needs a `template` stanza. Agent does not crawl every path allowed by an ACL
+and dump it automatically. The policy limits what the host may read; the
+templates select what it actually materializes. KV v2 static secrets are
+re-fetched on the configured five-minute interval. Add templates when adding
+new secrets for that host.
+
+### 3. Run Agent with Docker Compose
+
+Use the official OpenBao image and keep its version aligned with the server.
+The Docker host must be able to reach `https://openbao.birb.it`. The
+`OPENBAO_UID` and `OPENBAO_GID` values below are the numeric IDs of the
+image's default `openbao` user/group; check them with
+`docker run --rm --entrypoint id ghcr.io/openbao/openbao:2.7.3`.
+
+Create a dedicated host group (here using GID `20000`) for files that both
+Agent and selected application containers may read. Set the setgid bit on
+each application directory so rendered files inherit this group:
+
+```sh
+sudo groupadd --system --gid 20000 openbao-secrets
+sudo install -d -o "$OPENBAO_UID" -g 20000 -m 2770 /var/lib/openbao/example-app
+```
+
+Example `compose.yaml` for the Agent:
+
+```yaml
+services:
+  openbao-agent:
+    image: ghcr.io/openbao/openbao:2.7.3
+    command: ["agent", "-config=/etc/openbao/agent.hcl"]
+    restart: unless-stopped
+    group_add:
+      - "${OPENBAO_SECRET_GID}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /etc/openbao/agent.hcl:/etc/openbao/agent.hcl:ro
+      - /etc/openbao/role-id:/etc/openbao/role-id:ro
+      - /var/lib/openbao:/var/lib/openbao
+    secrets:
+      - openbao-agent-secret-id
+
+secrets:
+  openbao-agent-secret-id:
+    file: /etc/openbao/secret-id
+```
+
+Put `OPENBAO_SECRET_GID=20000` in the Agent Compose project's non-secret
+`.env` file. Ensure `agent.hcl`, `role-id`, and `secret-id` are readable
+by the image's `openbao` UID; the SecretID file should be mode `0400`.
+The secret is mounted read-only at
+`/run/secrets/openbao-agent-secret-id`. Agent keeps the credential in
+memory and re-reads the protected file after a container restart.
+
+Start the Agent and wait until the expected files have been rendered:
+
+```sh
+docker compose up -d openbao-agent
+until test -s /var/lib/openbao/example-app/database \
+   && test -s /var/lib/openbao/example-app/username \
+   && test -s /var/lib/openbao/example-app/password; do
+  sleep 2
+done
+```
+
+### 4. Consume the files from another Compose project
+
+For per-service access control, use Compose's file-backed `secrets:` feature.
+It takes a host file as its source and mounts it read-only under
+`/run/secrets/<secret-name>` in only the services that list that secret:
+
+```yaml
+services:
+  app:
+    image: example/app:latest
+    group_add:
+      - "${OPENBAO_SECRET_GID}"
+    environment:
+      # Use these *_FILE settings only if the image supports that convention.
+      DB_DATABASE_FILE: /run/secrets/db_database
+      DB_USERNAME_FILE: /run/secrets/db_username
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_database
+      - db_username
+      - db_password
+
+secrets:
+  db_database:
+    file: /var/lib/openbao/example-app/database
+  db_username:
+    file: /var/lib/openbao/example-app/username
+  db_password:
+    file: /var/lib/openbao/example-app/password
+```
+
+The application can alternatively read `/run/secrets/db_database`,
+`/run/secrets/db_username`, and `/run/secrets/db_password` directly; Compose
+does not convert secret files into environment variables by itself. Some
+images support `*_FILE` variables, but that is an image-specific convention.
+For file-backed Compose secrets, host file ownership and permissions matter:
+Compose's `uid`, `gid`, and `mode` remapping is not implemented for file
+sources.
+
+OpenBao Agent refreshes KV v2 files in the host directory, but an application
+that reads credentials only at startup may need a restart/reload after a
+secret changes. Recreate a container when you need to guarantee that a
+file-backed Compose secret is rebound to the latest file. If an application
+must observe replacements without container recreation, bind-mount only its
+own directory read-only instead:
+
+```yaml
+services:
+  app:
+    image: example/app:latest
+    group_add:
+      - "${OPENBAO_SECRET_GID}"
+    volumes:
+      - type: bind
+        source: /var/lib/openbao/example-app
+        target: /run/openbao-secrets
+        read_only: true
+        bind:
+          create_host_path: false
+```
+
+That alternative exposes every file in that app's directory to that service,
+so keep one separate directory per app and do not mount the whole
+`/var/lib/openbao` tree into application containers. The app must reopen or
+reload a file to observe an updated value; Agent does not restart containers
+for you.
+
+The files under `/var/lib/openbao` are plaintext on the Docker host. Restrict
+directory ownership and backups, use encrypted host storage, do not commit
+these files to Git, and avoid mounting a host's entire secret tree into
+untrusted containers. Revoke the host's AppRole SecretID when the host is
+retired or compromised.
 
 ## Raft quorum and recovery
 
@@ -230,16 +518,3 @@ After merging:
 
 No cluster resources or PVCs are deleted by creating this PR. Flux performs
 the replacement only after the change is merged and reconciled.
-
-## Future Docker-host Agent flow
-
-The next stage is to deploy one OpenBao Agent per Docker host, each with its
-own identity and narrowly scoped policy. The Agent should authenticate
-independently, retrieve only that host's secret paths, and render them to
-host-local files. Arcane Compose projects can then bind-mount those files or
-reference their paths without putting the secret values into Git.
-
-The Arcane Manager remains manager-only; the Docker hosts continue to run
-Arcane Agents. OpenBao Agent distribution, host authentication (for example
-AppRole or machine identity), templating, and Compose examples are not part of
-this deployment PR.

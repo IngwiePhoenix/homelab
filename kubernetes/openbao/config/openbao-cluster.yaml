@@ -10,6 +10,7 @@ spec:
   profile: Development
   controllerJWTMode: Target
 
+  # renovate: datasource=docker depName=ghcr.io/openbao/openbao
   version: "2.7.3"
   replicas: 3
   deletionPolicy: Retain
@@ -88,6 +89,12 @@ spec:
         authMethod:
           type: kubernetes
 
+      - name: enable-approle-auth
+        operation: update
+        path: sys/auth/approle
+        authMethod:
+          type: approle
+
       - name: configure-kubernetes-auth
         operation: update
         path: auth/kubernetes/config
@@ -104,6 +111,15 @@ spec:
             }
 
             path "secret/metadata/kubernetes/*" {
+              capabilities = ["create", "read", "update", "list"]
+            }
+
+            # PushSecret can publish selected Kubernetes credentials for Docker hosts.
+            path "secret/data/docker/*" {
+              capabilities = ["create", "read", "update"]
+            }
+
+            path "secret/metadata/docker/*" {
               capabilities = ["create", "read", "update", "list"]
             }
 
