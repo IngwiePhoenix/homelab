@@ -39,9 +39,55 @@ spec:
         tag: "2.7.3" # renovate: datasource=docker depName=quay.io/openbao/openbao
         pullPolicy: IfNotPresent
 
+      # Match the OpenBao image's non-root runtime identity explicitly.
+      uid: 100
+      gid: 1000
+
       logLevel: info
       logFormat: json
       updateStrategyType: OnDelete
+
+      # local-bunker is backed by hostPath volumes. It does not apply fsGroup
+      # ownership changes, so correct the provisioned volume before the server
+      # starts. The check makes this a one-time ownership repair per PVC.
+      extraInitContainers:
+        - name: fix-data-permissions
+          image: busybox:1.37.0 # renovate: datasource=docker depName=busybox
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              owner="$(stat -c '%u:%g' /openbao/data)"
+              if [ "$owner" != "100:1000" ]; then
+                echo "Fixing /openbao/data ownership from $owner to 100:1000"
+                chown -R 100:1000 /openbao/data
+              fi
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: data
+              mountPath: /openbao/data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
 
       dataStorage:
         enabled: true
