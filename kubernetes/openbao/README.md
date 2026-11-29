@@ -16,7 +16,7 @@ in `kubernetes/openbao/flux.yaml`. ESO itself is installed independently by
 - Operator: KubeBao OpenBao Operator `0.7.0`, single-tenant mode
 - OpenBao server: `2.7.3`
 - Storage: Integrated Storage (Raft), three voters
-- Data PVCs: three 10Gi `openbao-bunker` claims
+- Data PVCs: three 10Gi `local-bunker` claims
 - TLS: operator-managed CA and server certificates
 - Seal: operator-managed static auto-unseal
 - Bootstrap: native OpenBao self-initialization
@@ -64,21 +64,33 @@ something a Kubernetes Secret can substitute for.
 
 ## Storage and failure domains
 
-The Operator creates three independent 10Gi ReadWriteOnce PVCs using the
-dedicated `openbao-bunker` StorageClass. The provisioner creates private
-directories with UID 100, GID 1000 and mode 0700, matching the OpenBao image.
-The existing `local-bunker` class relies on per-PVC annotations and therefore
-is not reused for these operator-created claims.
+The Operator creates three 10Gi ReadWriteOnce PVCs using the existing
+`local-bunker` StorageClass. The local-path-provisioner setup script assigns
+UID 100, GID 1000 and mode 0700 when the PVC has the Operator-managed label
+`openbao.org/cluster: openbao-main`. All other PVCs continue to use their
+existing `local-path-provisioner/uid`, `local-path-provisioner/gid` and
+`local-path-provisioner/perm` annotations. This keeps ownership handling in
+the provisioner's existing setup hook, before OpenBao mounts the volume; no
+privileged OpenBao init container or second StorageClass is needed.
 
-**Important:** `openbao-bunker` currently points to the same shared NFS
-filesystem as `local-bunker`. Raft has three voters and can tolerate one
-voter being unavailable, but all three still share the NFS storage failure
-domain. An NFS outage or corrupted shared storage can therefore take out the
-whole cluster. For stronger availability and Raft semantics, move the voter
-PVCs to independent low-latency block storage on separate failure domains.
+Verify the label and the provisioned directory after first reconcile:
 
-The PVC retention policy is `Retain`. Deleting the OpenBaoCluster or its
-StatefulSet does not imply that the data claims are erased.
+```sh
+kubectl -n openbao get pvc -l openbao.org/cluster=openbao-main -o wide
+```
+
+**Important:** `local-bunker` points to the shared NFS filesystem at
+`/mnt/bunker/Services/k0s`. Raft has three voters and can tolerate one voter
+being unavailable, but all three still share the NFS storage failure domain.
+An NFS outage or corrupted shared storage can therefore take out the whole
+cluster. For stronger availability and Raft semantics, move the voter PVCs
+to independent low-latency block storage on separate failure domains.
+
+The OpenBaoCluster deletion policy and StatefulSet PVC retention keep the
+data claims when the cluster workload is removed. The existing
+`local-bunker` StorageClass reclaim policy is unchanged; manually deleting a
+PVC can still trigger the provisioner's normal backing-directory cleanup.
+Do not delete the OpenBao data PVCs as part of routine maintenance.
 
 ## First initialization and human access
 

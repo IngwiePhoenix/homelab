@@ -22,7 +22,7 @@ spec:
 
   storage:
     size: "10Gi"
-    storageClassName: openbao-bunker
+    storageClassName: local-bunker
 
   service:
     type: ClusterIP
