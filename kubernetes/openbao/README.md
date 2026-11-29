@@ -9,7 +9,7 @@ configuration are deliberately left for a later change.
 - Storage: Integrated Storage (Raft), three members
 - Persistent volumes: three 10Gi `local-bunker` PVCs
 - Helm chart: `openbao/openbao` `0.30.0`
-- Server image: `quay.io/openbao/openbao:v2.7.3`
+- Server image: `quay.io/openbao/openbao:2.7.3`
 
 The chart and server image are pinned independently. The chart supports
 Kubernetes 1.30+, and this cluster runs k0s 1.37. The chart's default
