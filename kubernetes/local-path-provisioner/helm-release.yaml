@@ -30,12 +30,9 @@ spec:
           defaultClass: true
           defaultVolumeType: hostPath
           pathPattern: '{{ .PVC.Namespace }}/{{ .PVC.Name }}/'
-          # OpenBao Operator PVCs carry this cluster label. Set their ownership
-          # here without introducing a second StorageClass; all other PVCs keep
-          # using their existing local-path-provisioner annotations.
-          userPattern: '{{ if eq (index .PVC.Labels "openbao.org/cluster") "openbao-main" }}100{{ else }}{{ index .PVC.Annotations "local-path-provisioner/uid" }}{{ end }}'
-          groupPattern: '{{ if eq (index .PVC.Labels "openbao.org/cluster") "openbao-main" }}1000{{ else }}{{ index .PVC.Annotations "local-path-provisioner/gid" }}{{ end }}'
-          permPattern: '{{ if eq (index .PVC.Labels "openbao.org/cluster") "openbao-main" }}0700{{ else }}{{ index .PVC.Annotations "local-path-provisioner/perm" }}{{ end }}'
+          userPattern: '{{ index .PVC.Annotations "local-path-provisioner/uid" }}'
+          groupPattern: '{{ index .PVC.Annotations "local-path-provisioner/gid" }}'
+          permPattern: '{{ index .PVC.Annotations "local-path-provisioner/perm" }}'
 
     configmap:
       setup: |-
@@ -46,6 +43,30 @@ spec:
           echo "ERROR: VOL_DIR is empty. Refusing to create volume." >&2
           exit 1
         fi
+
+        # The OpenBao Operator creates its data claim from the StatefulSet
+        # template named "data". Since the PVC template does not expose
+        # local-path-provisioner annotations, set ownership by its stable claim
+        # name here. This changes only the setup script; the existing
+        # local-bunker StorageClass parameters above remain untouched.
+        claim_name="${VOL_DIR%/}"
+        claim_name="${claim_name##*/}"
+        case "$claim_name" in
+          data-openbao-main-[0-9]*)
+            ordinal="${claim_name#data-openbao-main-}"
+            case "$ordinal" in
+              ''|*[!0-9]*)
+                echo "ERROR: Unexpected OpenBao data claim name: $claim_name" >&2
+                exit 1
+                ;;
+              *)
+                VOL_USER=100
+                VOL_GROUP=1000
+                VOL_PERM=0700
+                ;;
+            esac
+            ;;
+        esac
 
         mkdir -p "$VOL_DIR"
 

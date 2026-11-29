@@ -65,26 +65,38 @@ something a Kubernetes Secret can substitute for.
 ## Storage and failure domains
 
 The Operator creates three 10Gi ReadWriteOnce PVCs using the existing
-`local-bunker` StorageClass. The local-path-provisioner setup script assigns
-UID 100, GID 1000 and mode 0700 when the PVC has the Operator-managed label
-`openbao.org/cluster: openbao-main`. All other PVCs continue to use their
-existing `local-path-provisioner/uid`, `local-path-provisioner/gid` and
-`local-path-provisioner/perm` annotations. This keeps ownership handling in
-the provisioner's existing setup hook, before OpenBao mounts the volume; no
-privileged OpenBao init container or second StorageClass is needed.
+`local-bunker` StorageClass. Its immutable `parameters` remain the same as
+before this OpenBao deployment: the provisioner still reads
+`local-path-provisioner/uid`, `gid`, and `perm` from PVC annotations for
+ordinary workloads.
 
-Verify the label and the provisioned directory after first reconcile:
+OpenBao Operator 0.7.0 creates its data PVCs from a StatefulSet claim template
+named `data` and does not expose a PVC-annotation override. The
+local-path-provisioner's setup script therefore recognizes the resulting
+`data-openbao-main-<ordinal>` claim-directory names and sets UID 100, GID
+1000, and mode 0700 only for those directories. This is handled during the
+provisioner's normal volume setup, before OpenBao mounts the volume. It does
+not change the `local-bunker` StorageClass parameters, require a second
+StorageClass, or need a privileged OpenBao init container.
+
+After provisioning, verify the claims and backing-directory ownership:
 
 ```sh
-kubectl -n openbao get pvc -l openbao.org/cluster=openbao-main -o wide
+kubectl -n openbao get pvc
+stat -c '%u:%g %a %n' /mnt/bunker/Services/k0s/openbao/data-openbao-main-*
 ```
 
-**Important:** `local-bunker` points to the shared NFS filesystem at
-`/mnt/bunker/Services/k0s`. Raft has three voters and can tolerate one voter
-being unavailable, but all three still share the NFS storage failure domain.
-An NFS outage or corrupted shared storage can therefore take out the whole
-cluster. For stronger availability and Raft semantics, move the voter PVCs
-to independent low-latency block storage on separate failure domains.
+The expected owner and mode for each OpenBao data directory are
+`100:1000 700`. The backing path is on the shared filesystem mounted at
+`/mnt/bunker/Services/k0s`; run `stat` on a node where that filesystem is
+mounted.
+
+**Important:** `local-bunker` points to the shared NFS filesystem. Raft has
+three voters and can tolerate one voter being unavailable, but all three
+still share the NFS storage failure domain. An NFS outage or corrupted shared
+storage can therefore take out the whole cluster. For stronger availability
+and Raft semantics, move the voter PVCs to independent low-latency block
+storage on separate failure domains.
 
 The OpenBaoCluster deletion policy and StatefulSet PVC retention keep the
 data claims when the cluster workload is removed. The existing
