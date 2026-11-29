@@ -245,7 +245,7 @@ decommissioned, and revoke the old SecretID using its accessor.
 
 Transfer the RoleID and the wrapping token to the Docker host over a secure
 provisioning channel. On that host, unwrap the token once and save the raw
-SecretID in a root-managed file that the Agent's numeric UID can read:
+SecretID in a tightly permissioned host file that the Agent's numeric UID can read:
 
 ```sh
 export BAO_ADDR=https://openbao.birb.it
@@ -300,6 +300,7 @@ template {
   contents = "{{- with secret \"secret/data/docker/host-01/example-db\" -}}{{ .Data.data.database }}{{- end -}}"
   destination = "/var/lib/openbao/example-app/database"
   perms       = "0440"
+  backup      = false
   error_on_missing_key = true
 }
 
@@ -307,6 +308,7 @@ template {
   contents = "{{- with secret \"secret/data/docker/host-01/example-db\" -}}{{ .Data.data.username }}{{- end -}}"
   destination = "/var/lib/openbao/example-app/username"
   perms       = "0440"
+  backup      = false
   error_on_missing_key = true
 }
 
@@ -314,6 +316,7 @@ template {
   contents = "{{- with secret \"secret/data/docker/host-01/example-db\" -}}{{ .Data.data.password }}{{- end -}}"
   destination = "/var/lib/openbao/example-app/password"
   perms       = "0440"
+  backup      = false
   error_on_missing_key = true
 }
 ```
@@ -327,8 +330,9 @@ Agent templates are explicit: each secret path/key that should be rendered
 needs a `template` stanza. Agent does not crawl every path allowed by an ACL
 and dump it automatically. The policy limits what the host may read; the
 templates select what it actually materializes. KV v2 static secrets are
-re-fetched on the configured five-minute interval. Add templates when adding
-new secrets for that host.
+re-fetched on the configured five-minute interval. Template backups are
+disabled so a previous secret is not left beside the current file. Add
+templates when adding new secrets for that host.
 
 ### 3. Run Agent with Docker Compose
 
