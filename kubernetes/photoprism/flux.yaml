@@ -20,7 +20,7 @@ spec:
   healthChecks:
     - apiVersion: kinda.rocks/v1beta1
       kind: Database
-      name: photoprism
+      name: photoprism-db
       namespace: photoprism
     - apiVersion: apps/v1
       kind: Deployment
