@@ -6,17 +6,17 @@ spec:
   entryPoints:
     - websecure
   routes:
-    # Translation and detection APIs are unauthenticated at the proxy, but
-    # LibreTranslate itself requires the shared API key for these endpoints.
-    - match: Host(`translate.birb.it`) && (Path(`/translate`) || Path(`/translate_file`) || Path(`/detect`) || Path(`/languages`) || PathPrefix(`/download_file/`))
+    # Translation and detection APIs bypass ForwardAuth, but LibreTranslate
+    # itself requires the shared API key for these endpoints.
+    - match: Host(`translate.birb.it`) && (Path(`/translate`) || Path(`/translate_file`) || Path(`/detect`))
       kind: Rule
       priority: 100
       services:
         - name: libretranslate-svc
           port: http
 
-    # Everything else, including the web UI and API documentation, is protected
-    # by VoidAuth. The API route above deliberately bypasses ForwardAuth.
+    # Everything else, including /languages, file downloads, web UI and API docs,
+    # is protected by VoidAuth. The API route above bypasses ForwardAuth.
     - match: Host(`translate.birb.it`)
       kind: Rule
       priority: 10
