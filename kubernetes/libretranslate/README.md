@@ -37,10 +37,10 @@ curl https://translate.birb.it/translate \
 
 The key is configured for 60 requests per minute and a 10,000-character limit
 per replica. Requests without a valid key are rejected by LibreTranslate. The
-read-only `/languages` endpoint is intentionally public. Translated-file
-downloads use an unguessable UUID URL, so `/download_file/` is also routed
-without ForwardAuth; the API's translation and file-translation endpoints
-still require the API key.
+`/languages` endpoint, API documentation, file uploads, and translated-file
+downloads remain behind VoidAuth. LibreTranslate's file-download endpoint does
+not validate API keys, so file translation is intentionally not exposed on the
+ForwardAuth-free machine API route.
 
 ## Exposure and activation
 
