@@ -33,7 +33,7 @@ spec:
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
+          whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
               app: libretranslate
@@ -79,11 +79,11 @@ spec:
               value: /var/run/libretranslate/api_keys.db
             - name: LT_REQ_LIMIT
               value: "0"
+            - name: LT_UNDER_ATTACK
+              value: "true"
             - name: LT_THREADS
               value: "1"
             - name: LT_SECONDARY
-              value: "true"
-            - name: LT_UPDATE_MODELS
               value: "true"
           ports:
             - name: http
