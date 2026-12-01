@@ -68,6 +68,8 @@ spec:
         secretKey: client-secret
         sessionSecretKey: session-secret
         redirectUrl: https://renovate.birb.it/auth/callback
+        additionalScopes:
+          - groups
 
     authorization:
       # Access is granted through OIDC groups; kubernetes-admin is the default
