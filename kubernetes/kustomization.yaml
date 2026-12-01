@@ -27,6 +27,7 @@ resources:
   - crowdsec/flux.yaml
   - external/flux.yaml
   - kro/flux.yaml
+  - arcane/flux.yaml
 
   # Apps
   - vaultwarden/flux.yaml
@@ -54,4 +55,4 @@ resources:
   - rsshub/flux.yaml
   - grocy/flux.yaml
   - filex/flux.yaml
-  - arcane/flux.yaml
+  - wyrmrss/flux.yaml
