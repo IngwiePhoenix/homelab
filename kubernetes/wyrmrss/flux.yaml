@@ -1,0 +1,26 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: wyrmrss
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/wyrmrss
+  prune: true
+  dependsOn:
+    - name: postgres-instance
+    - name: traefik-ingress
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: wyrmrss-server-app
+      namespace: wyrmrss
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: wyrmrss-ui-app
+      namespace: wyrmrss
