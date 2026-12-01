@@ -29,7 +29,7 @@ spec:
             claimName: memos-pvc
       containers:
         - name: app
-          image: neosmemo/memos:26.11.2
+          image: neosmemo/memos:26.11.3
           imagePullPolicy: IfNotPresent
           env:
             - name: MEMOS_PORT
