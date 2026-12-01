@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wyrmrss-server-app
+  namespace: wyrmrss
+  labels:
+    app: wyrmrss-server
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wyrmrss-server
+  template:
+    metadata:
+      labels:
+        app: wyrmrss-server
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-postgres
+          image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          imagePullPolicy: IfNotPresent
+          args:
+            - postgres
+            - postgresql://$(LOGIN):$(PASSWORD)@$(HOST):$(PORT)/$(DATABASE)
+            - --timeout
+            - 10m
+          envFrom:
+            - secretRef:
+                name: wyrmrss-db-creds
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      containers:
+        - name: app
+          image: ghcr.io/wyrmrss/wyrm-server:0.41.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: wyrmrss-db-creds
+          env:
+            - name: WYRM_DATABASE_CONNECTION
+              value: "postgres://$(LOGIN):$(PASSWORD)@$(HOST):$(PORT)/$(DATABASE)"
+            - name: WYRM_DATABASE_POOL_SIZE
+              value: "10"
+            - name: WYRM_PUBLIC_URL
+              value: "https://news.birb.it"
+          ports:
+            - name: http
+              containerPort: 3001
+              protocol: TCP
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
