@@ -8,3 +8,4 @@ resources:
   - deployment-ui.yaml
   - service-ui.yaml
   - ingressroute.yaml
+  - oidc-creds.sops.yaml
