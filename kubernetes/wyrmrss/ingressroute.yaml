@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: wyrmrss-ir
+  namespace: wyrmrss
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`news.birb.it`)
+      services:
+        - name: wyrmrss-ui-svc
+          port: web
