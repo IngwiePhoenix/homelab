@@ -1,0 +1,27 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: wyrmrss-db
+  namespace: wyrmrss
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: wyrmrss
+  masterRole: wyrmrss-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: wyrmrss-db-user
+  namespace: wyrmrss
+spec:
+  mode: MANAGED
+  rolePrefix: wyrmrss
+  privileges:
+    - privilege: OWNER
+      database:
+        name: wyrmrss-db
+      generatedSecretName: wyrmrss-db-creds
