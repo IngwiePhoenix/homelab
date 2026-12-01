@@ -49,6 +49,8 @@ spec:
           envFrom:
             - secretRef:
                 name: wyrmrss-db-creds
+            - secretRef:
+                name: oidc-creds
           env:
             - name: WYRM_DATABASE_CONNECTION
               value: "postgres://$(LOGIN):$(PASSWORD)@$(HOST):$(PORT)/$(DATABASE)"

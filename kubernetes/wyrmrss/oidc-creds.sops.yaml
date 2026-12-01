@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: oidc-creds
+    namespace: wyrmrss
+stringData:
+    WYRM_OIDC_ISSUER_URL: ENC[AES256_GCM,data:sd4OvrnjGHDvFygNSXzUMzMONlx+M7YVpw==,iv:Z+OsZih0j+S+Eg7aQBRAsIge4sMyM3B6xleoVWp4YzQ=,tag:SCWv3o8NGTNlw4blMngxcw==,type:str]
+    WYRM_OIDC_CLIENT_ID: ENC[AES256_GCM,data:qBspOcLxNg==,iv:UwaySnGeLknolBrl8DVuWD23/5/DY0mUAnA9hMtucWU=,tag:DtiI6wEcYPgsn3C28FDIcA==,type:str]
+    WYRM_OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:ejk90fIiwxjK6avZF0gZXKuRSy4lMLzsXk6Usj4TJ28=,iv:w0YYs2sCvvHJlY7PSyj2tPv4NJtyQW3MmvjoLDgvuRI=,tag:OPPY4kHSTd99wN2Z8DJI3Q==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB6dzFKa2NnV2dMY3VGQVFC
+            RDhraVdldjZrVmVqb1cycmV0MnVEWVlaeGxZCmRQR1ZtV0NoczBCTE14K3A3cEdK
+            bDkveURNM2ZHMVhLZjdWcWhBOGpBQzAKLS0tIFpXTkl5S0FaUTVnQ2VVYUZKRW1z
+            MTd4d1FFYzFMdm9BaVB4M2lHbGFPdEEKxM6AnM1Ym8pCu1HtduGSB3GYvsULzPZq
+            Uc9aYXECk1ZJUwMRKXDNJV8U44WWwqIoVtqv0m3kN+ZxCAVoMC0Dmg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1xjn3s84lvkfgrrhxu3crl8xy08ysf4l7h9cudgz6ch8uvsq8jfnst3e7l8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-01T22:51:40Z"
+    mac: ENC[AES256_GCM,data:Ncu/Do3fe5OovGPzplSWssMXJKiA/wNcDL/Fh4+LWdwC55FNDuBixqtlxQ/B0Qegwm8UBSxyzqrK7gap7mb4OyS5/ZXOHVwNhnQ48SGe4GvQX7c5gdVaguRii1GoSjokYQnif2Y7lqKFYnBa70niYEtbqinEO/UqVjVgpxfVp5o=,iv:C3+w2JDDhrkyt4Jo2rlzG10DePeSMz0isTE23QamCQ4=,tag:EU2QCH9y9eJM4xazpMxQyg==,type:str]
+    version: 3.13.3
