@@ -46,9 +46,57 @@ not provide a built-in interactive route finder or end-user accounts. The
 interactive Scalar API reference is available at
 `/api/reference?key=…` (or with a code for `/api/reference`).
 
-For feed discovery, use [RSSHub Radar](https://github.com/DIYgod/RSSHub-Radar)
-in a browser, or [Folo](https://folo.is/) as a reader. Both work with a
-self-hosted RSSHub instance; Radar consumes the instance's
-`/api/radar/rules` endpoint. OIDC is not configured at the ingress because an
-interactive login redirect would prevent unattended RSS readers from fetching
-feeds; RSSHub's access key is the compatible protection mechanism.
+### RSSHub Radar
+
+Set up the [RSSHub Radar](https://github.com/DIYgod/RSSHub-Radar) browser
+extension under **Options → General**:
+
+- RSSHub instance: `https://rsshub.birb.it`
+- Access key: retrieve it from the Kubernetes Secret using the command above
+- Access key format: **code={md5}** (the default; do not select the raw `key` format)
+
+Then use **Update now** to retrieve the protected Radar rules. Radar signs the
+rules request for `/api/radar/rules` and also adds a route-specific `code` to
+RSSHub feed URLs it discovers. Keep the master key in Radar's extension
+settings; don't paste it into individual feed URLs.
+
+Enable **WyrmRSS** under **Quick subscriptions** and set its instance URL to
+`https://news.birb.it`.
+
+### WyrmRSS
+
+The WyrmRSS integration uses the instance's built-in subscription page. Its
+RSSHub instance must be configured by an admin under **Settings → Integrations
+→ RSSHub** as `https://rsshub.birb.it` (base URL only, without a query string
+or access key).
+
+When you use Radar's WyrmRSS quick-subscription button, Radar opens
+`https://news.birb.it/subscribe?url=…&title=…`. WyrmRSS pre-fills the Add Feed
+form; after you sign in (using WyrmRSS's own OIDC login, if enabled) and click
+**Add**, it stores an `rsshub://…?code=…` subscription. WyrmRSS preserves the
+route-specific code when it resolves that subscription against the configured
+RSSHub instance and polls it server-side. No RSSHub master key or separate
+WyrmRSS API credential is needed.
+
+This integration requires WyrmRSS v0.36.0 or later; the homelab deployment
+currently uses v0.41.0. WyrmRSS's OIDC login authenticates WyrmRSS users only;
+it does not authenticate requests to RSSHub.
+
+### Other RSS readers
+
+For any other reader, subscribe to the complete feed URL that includes its
+route-specific `?code=…` parameter. Radar's copy button copies this signed
+URL. Avoid the raw `?key=…` form, which exposes the shared master key to the
+reader and anyone who can inspect its subscription URL.
+
+For manual setup, generate the route code with the shell example above and add
+it to the feed URL. Route codes are derived from the route path, so changing
+query parameters does not create a separately revocable credential. Rotating
+the master key invalidates all previously generated route codes and requires
+re-saving affected subscriptions.
+
+RSSHub does not currently provide per-user token management or OIDC itself.
+Its access key and route codes are the authentication mechanism compatible
+with unattended feed polling.
+
+For additional feed discovery, use [Folo](https://folo.is/) as a reader.
