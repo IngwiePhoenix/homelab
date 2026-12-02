@@ -4,6 +4,8 @@ namespace: rsshub
 resources:
   - namespace.yaml
   - valkey.yaml
+  - access-key-generator.yaml
+  - access-key-external-secret.yaml
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml

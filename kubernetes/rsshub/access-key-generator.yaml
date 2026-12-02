@@ -1,0 +1,11 @@
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: rsshub-access-key-generator
+  namespace: rsshub
+spec:
+  length: 64
+  digits: 12
+  symbols: 0
+  allowRepeat: true
+  noUpper: false
