@@ -30,7 +30,7 @@ spec:
         # Argus edits config.yml through its UI, so seed it into the writable PVC
         # rather than mounting the ConfigMap over the live configuration file.
         - name: init-data
-          image: releaseargus/argus:0.40.1 # renovate: datasource=docker depName=releaseargus/argus
+          image: releaseargus/argus:0.40.2 # renovate: datasource=docker depName=releaseargus/argus
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -54,7 +54,7 @@ spec:
               readOnly: true
       containers:
         - name: app
-          image: releaseargus/argus:0.40.1 # renovate: datasource=docker depName=releaseargus/argus
+          image: releaseargus/argus:0.40.2 # renovate: datasource=docker depName=releaseargus/argus
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
