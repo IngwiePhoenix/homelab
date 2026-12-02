@@ -1,0 +1,46 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: libretranslate-secrets
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 10m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/libretranslate/secrets
+  prune: true
+  dependsOn:
+    - name: external-secrets-install
+  healthChecks:
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: libretranslate-api
+      namespace: libretranslate
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: libretranslate
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 90m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/libretranslate/app
+  prune: true
+  dependsOn:
+    - name: libretranslate-secrets
+    - name: local-path-provisioner
+    - name: traefik-ingress
+    - name: voidauth
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: StatefulSet
+      name: libretranslate-app
+      namespace: libretranslate

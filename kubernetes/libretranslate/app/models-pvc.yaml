@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: libretranslate-models-pvc
+  labels:
+    app: libretranslate
+  annotations:
+    local-path-provisioner/uid: "1032"
+    local-path-provisioner/gid: "1032"
+    local-path-provisioner/perm: "0750"
+spec:
+  storageClassName: local-bunker
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 20Gi
