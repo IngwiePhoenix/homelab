@@ -65,7 +65,7 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
         - name: mortis-api-compat
-          image: ghcr.io/mudkipme/mortis:26.11.2
+          image: ghcr.io/mudkipme/mortis:26.11.3
           imagePullPolicy: IfNotPresent
           command:
             - /app/mortis
