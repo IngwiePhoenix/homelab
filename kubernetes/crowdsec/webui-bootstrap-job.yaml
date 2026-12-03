@@ -3,6 +3,8 @@ kind: Job
 metadata:
   name: crowdsec-webui-bootstrap
   namespace: crowdsec
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 10
   activeDeadlineSeconds: 900
