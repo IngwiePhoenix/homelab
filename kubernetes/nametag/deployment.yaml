@@ -48,7 +48,7 @@ spec:
               memory: 64Mi
       containers:
         - name: app
-          image: ghcr.io/mattogodoy/nametag:0.68.0
+          image: ghcr.io/mattogodoy/nametag:0.69.0
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
