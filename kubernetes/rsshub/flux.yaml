@@ -13,10 +13,15 @@ spec:
   path: ./kubernetes/rsshub
   prune: true
   dependsOn:
+    - name: external-secrets-install
     - name: local-path-provisioner
     - name: kro-rgd-valkey
     - name: traefik-ingress
   healthChecks:
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: rsshub-access-key
+      namespace: rsshub
     - apiVersion: apps/v1
       kind: Deployment
       name: rsshub-app

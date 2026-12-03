@@ -36,6 +36,15 @@ spec:
               value: production
             - name: TZ
               value: Europe/Berlin
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rsshub-access-key
+                  key: password
+            - name: DEBUG_INFO
+              value: "false"
+            - name: DISALLOW_ROBOT
+              value: "true"
             - name: CACHE_TYPE
               value: redis
             - name: VALKEY_HOST
@@ -70,23 +79,41 @@ spec:
               containerPort: 1200
               protocol: TCP
           startupProbe:
-            httpGet:
-              path: /healthz
-              port: http
+            exec:
+              command:
+                - node
+                - -e
+                - >-
+                  fetch('http://127.0.0.1:1200/healthz?key=' +
+                  encodeURIComponent(process.env.ACCESS_KEY))
+                  .then((response) => process.exit(response.ok ? 0 : 1))
+                  .catch(() => process.exit(1))
             periodSeconds: 5
             timeoutSeconds: 5
             failureThreshold: 60
           readinessProbe:
-            httpGet:
-              path: /healthz
-              port: http
+            exec:
+              command:
+                - node
+                - -e
+                - >-
+                  fetch('http://127.0.0.1:1200/healthz?key=' +
+                  encodeURIComponent(process.env.ACCESS_KEY))
+                  .then((response) => process.exit(response.ok ? 0 : 1))
+                  .catch(() => process.exit(1))
             periodSeconds: 15
             timeoutSeconds: 5
             failureThreshold: 3
           livenessProbe:
-            httpGet:
-              path: /healthz
-              port: http
+            exec:
+              command:
+                - node
+                - -e
+                - >-
+                  fetch('http://127.0.0.1:1200/healthz?key=' +
+                  encodeURIComponent(process.env.ACCESS_KEY))
+                  .then((response) => process.exit(response.ok ? 0 : 1))
+                  .catch(() => process.exit(1))
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 3
