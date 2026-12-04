@@ -24,3 +24,7 @@ spec:
       kind: Deployment
       name: wyrmrss-ui-app
       namespace: wyrmrss
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
