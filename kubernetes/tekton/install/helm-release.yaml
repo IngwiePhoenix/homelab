@@ -12,7 +12,7 @@ spec:
   chart:
     spec:
       chart: tekton-operator
-      version: "0.82.0"
+      version: "0.82.1"
       sourceRef:
         kind: HelmRepository
         name: tekton-operator
