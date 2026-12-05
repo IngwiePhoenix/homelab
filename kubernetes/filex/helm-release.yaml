@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: filex
-      version: "0.2.78"
+      version: "0.2.80"
       interval: 1h
       sourceRef:
         kind: HelmRepository
