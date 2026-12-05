@@ -9,15 +9,16 @@ spec:
   # Resource values apply to each PostgreSQL instance.
   resources:
     requests:
+      cpu: "1"
       memory: 4Gi
     limits:
       memory: 6Gi
-  # Keep CPU unbounded rather than imposing a CFS quota while CPU scheduling
-  # on the heterogeneous Orion O6 cores is being investigated.
+  # Deliberately omit a CPU limit to avoid a hard CFS quota. The CPU request
+  # provides scheduling weight under contention but does not select a core type.
 
   postgresql:
     parameters:
-      # 25% of the 4Gi memory request; a conservative starting point.
+      # Conservative starting point: 25% of the memory request.
       shared_buffers: "1GB"
 
   livenessProbeTimeout: 120
