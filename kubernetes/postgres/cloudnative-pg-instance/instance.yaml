@@ -6,6 +6,21 @@ metadata:
 spec:
   instances: 2
 
+  # Resource values apply to each PostgreSQL instance.
+  resources:
+    requests:
+      cpu: "1"
+      memory: 4Gi
+    limits:
+      memory: 6Gi
+  # Deliberately omit a CPU limit to avoid a hard CFS quota. The CPU request
+  # provides scheduling weight under contention but does not select a core type.
+
+  postgresql:
+    parameters:
+      # Conservative starting point: 25% of the memory request.
+      shared_buffers: "1GB"
+
   livenessProbeTimeout: 120
   probes:
     liveness:
