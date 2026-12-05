@@ -6,6 +6,20 @@ metadata:
 spec:
   instances: 2
 
+  # Resource values apply to each PostgreSQL instance.
+  resources:
+    requests:
+      memory: 4Gi
+    limits:
+      memory: 6Gi
+  # Keep CPU unbounded rather than imposing a CFS quota while CPU scheduling
+  # on the heterogeneous Orion O6 cores is being investigated.
+
+  postgresql:
+    parameters:
+      # 25% of the 4Gi memory request; a conservative starting point.
+      shared_buffers: "1GB"
+
   livenessProbeTimeout: 120
   probes:
     liveness:
