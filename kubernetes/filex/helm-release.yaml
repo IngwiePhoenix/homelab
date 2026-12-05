@@ -49,7 +49,8 @@ spec:
   values:
     image:
       repository: ghcr.io/brf-tech/filex
-      tag: full-v0.62.0
+      # renovate: datasource=docker depName=ghcr.io/brf-tech/filex
+      tag: full-v0.64.0
       pullPolicy: IfNotPresent
 
     publicURL: https://files.birb.it
