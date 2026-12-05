@@ -58,3 +58,22 @@ spec:
     pvcRetentionPolicy:
       whenDeleted: Retain
       whenScaled: Retain
+
+  # Give MariaDB up to one hour to finish initialization,
+  # including mariadb-upgrade.
+  startupProbe:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 360
+
+  # Allow some transient slowness after startup.
+  livenessProbe:
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 6
+
+  # Be somewhat more lenient when checking readiness.
+  readinessProbe:
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 3
