@@ -4,9 +4,13 @@ metadata:
   name: mariadb
   namespace: mariadb
 spec:
-  image: mariadb:11.8.9
+  image: mariadb:11.8.10
   imagePullPolicy: IfNotPresent
   replicas: 2
+
+  updateStrategy:
+    type: ReplicasFirstPrimaryLast
+    mariadbAutoUpgradeEnabled: true
 
   myCnf: |
     [mariadb]
