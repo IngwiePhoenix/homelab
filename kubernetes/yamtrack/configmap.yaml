@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: yamtrack-cm
+  namespace: yamtrack
+data:
+  TZ: Europe/Berlin
+  URLS: https://towatch.birb.it
+  SOCIAL_PROVIDERS: allauth.socialaccount.providers.openid_connect
+  ACCOUNT_DEFAULT_HTTP_PROTOCOL: https
+  REDIRECT_LOGIN_TO_SSO: "true"
