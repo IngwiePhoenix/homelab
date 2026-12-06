@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: yamtrack-oidc-creds
+    namespace: yamtrack
+stringData:
+    OIDC_CLIENT_ID: ENC[AES256_GCM,data:H0j/yUhIlOY=,iv:ibkXRGpooT2TUOI09c7r5ZJNBd/KbCrQweX7LxNTFwU=,tag:bfqOwNlyD5OVh+e9aJ87vg==,type:str]
+    OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:AOeLZeXtfWu9CIKEyZ32HP8h7MFtYqcTtKzbwfZ43p4=,iv:xwaDlPSrKHKSeYujFX9oAk4AOgEe4Mg0FKVXFyM4SJg=,tag:rOkIhy5S/IN3ODVSTNCdHg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnQXJoc241cXVzL2FmN2ZY
+            UERMNVU1cHlHNU40NW5GK2p6REFXVTNsTkhVClFjbU53NDNlbXdoamJEM25zeDcz
+            dmcxWm95SmJtQzRkRTBsb1ltSGZZMU0KLS0tIHNlankwemJPSWZrcXBTSEYzY05l
+            cHUxdVdqMFQrNkZYQ0xHTzhidTd0M3MKAJOaTDJIdx/ylxWPR7OXO2IrlZ8o45dO
+            s98YO8+3/+v8qdnRUrM2b7vB9lQia653Ja5QuMMz76+O6Y9SgbeWLA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1xjn3s84lvkfgrrhxu3crl8xy08ysf4l7h9cudgz6ch8uvsq8jfnst3e7l8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-06T19:42:31Z"
+    mac: ENC[AES256_GCM,data:3aE1tyP2IqdshQLfpcxNi0G+ZyHZm3EplnaiJtII+WAQlsr+6BgJdzyUiUsxcognM+hCyL9RWZ8xQuAHwa9gZWHj63xoNc/LzLWz0/xxJNbZehNplZ9gCAxqH7BvUpFYxkc6KaGscRXSAU1Gc5rWQl5YSEs9GQc4Zfj5HrxD9q8=,iv:e9Cxounycps/MMO7PDo6A1H9yp795/ZIXXX2BOpdUZk=,tag:2j6KquEaE4ssMzyWK2/uKQ==,type:str]
+    version: 3.13.3
