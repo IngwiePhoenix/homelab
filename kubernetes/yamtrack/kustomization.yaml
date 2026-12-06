@@ -6,7 +6,6 @@ resources:
   - valkey.yaml
   - configmap.yaml
   - env-generator.yaml
-  - oidc-creds.sops.yaml
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml
