@@ -1,0 +1,27 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: yamtrack-db
+  namespace: yamtrack
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: yamtrack
+  masterRole: yamtrack-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: yamtrack-db-user
+  namespace: yamtrack
+spec:
+  mode: MANAGED
+  rolePrefix: yamtrack
+  privileges:
+    - privilege: OWNER
+      database:
+        name: yamtrack-db
+      generatedSecretName: yamtrack-db-creds

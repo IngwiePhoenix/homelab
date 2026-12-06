@@ -1,0 +1,29 @@
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: yamtrack-app-secret
+  namespace: yamtrack
+spec:
+  length: 64
+  digits: 8
+  symbols: 0
+  allowRepeat: true
+  secretKeys:
+    - SECRET
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: yamtrack-env
+  namespace: yamtrack
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: yamtrack-env
+    immutable: true
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: yamtrack-app-secret

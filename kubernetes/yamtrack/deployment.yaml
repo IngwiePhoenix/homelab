@@ -1,0 +1,175 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yamtrack-app
+  namespace: yamtrack
+  labels:
+    app: yamtrack
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: yamtrack
+  template:
+    metadata:
+      labels:
+        app: yamtrack
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-postgres
+          image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          imagePullPolicy: IfNotPresent
+          args:
+            - postgres
+            - postgresql://$(LOGIN):$(PASSWORD)@$(HOST):$(PORT)/$(DATABASE)
+            - --timeout
+            - 10m
+          envFrom:
+            - secretRef:
+                name: yamtrack-db-creds
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+        - name: wait-for-valkey
+          image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          imagePullPolicy: IfNotPresent
+          command:
+            - wait4x
+          args:
+            - tcp
+            - "$(VALKEY_HOST):$(VALKEY_PORT)"
+            - --timeout
+            - 10m
+          env:
+            - name: VALKEY_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: cache-connection
+                  key: host
+            - name: VALKEY_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: cache-connection
+                  key: port
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      containers:
+        - name: app
+          image: ghcr.io/fuzzygrim/yamtrack:0.26.3
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: yamtrack-cm
+            - secretRef:
+                name: yamtrack-env
+          env:
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: yamtrack-db-creds
+                  key: HOST
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: yamtrack-db-creds
+                  key: PORT
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: yamtrack-db-creds
+                  key: DATABASE
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: yamtrack-db-creds
+                  key: LOGIN
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: yamtrack-db-creds
+                  key: PASSWORD
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cache-auth
+                  key: password
+            - name: VALKEY_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: cache-connection
+                  key: host
+            - name: VALKEY_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: cache-connection
+                  key: port
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: yamtrack-oidc-creds
+                  key: OIDC_CLIENT_ID
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: yamtrack-oidc-creds
+                  key: OIDC_CLIENT_SECRET
+            - name: REDIS_URL
+              value: "redis://default:$(VALKEY_PASSWORD)@$(VALKEY_HOST):$(VALKEY_PORT)/0"
+            - name: SOCIALACCOUNT_PROVIDERS
+              value: >-
+                {"openid_connect":{"OAUTH_PKCE_ENABLED":true,"APPS":[{"provider_id":"voidauth","name":"VoidAuth","client_id":"$(OIDC_CLIENT_ID)","secret":"$(OIDC_CLIENT_SECRET)","settings":{"server_url":"https://auth.birb.it/oidc/.well-known/openid-configuration"}}]}}
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /health/
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /health/
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          # The upstream entrypoint needs root briefly to set PUID/PGID and
+          # ownership before supervisord starts nginx, Django and Celery.
+          securityContext:
+            allowPrivilegeEscalation: false
