@@ -1,0 +1,16 @@
+apiVersion: kro.k8s.birb.it/v1alpha1
+kind: Valkey
+metadata:
+  name: cache
+  namespace: yamtrack
+spec:
+  values:
+    persistence:
+      size: 1Gi
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
