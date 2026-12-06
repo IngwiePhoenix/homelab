@@ -10,3 +10,4 @@ resources:
   - service.yaml
   - ingressroute.yaml
   - oidc-creds.sops.yaml
+  - extra-env.sops.yaml

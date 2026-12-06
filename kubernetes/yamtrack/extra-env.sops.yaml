@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: yamtrack-extra-env
+    namespace: yamtrack
+stringData:
+    TMDB_API: ENC[AES256_GCM,data:gk+rQEVDM9KBCfMydwoFnJRvolaFQdUlktVgtF1i3ek=,iv:CqhsGU1CMglYR3p80sIQhc15KHeZhubPbolcjFNAHw0=,tag:ufypKiVpCZTnr/hUWWVcSg==,type:str]
+    #ENC[AES256_GCM,data:X7/eR4f+MOs8sghImbmlMtsAq2ltUDszPK/Ys6HxkufQJkM3rlO17xdqEcx15TBm3PYgDKdp8VzhcbAuLBh3D1nzc54+ekaTrBYZI/2XJqtZglD4SYEy12Rlv/Cc3BLa63TIhx4SpMzrwdd5oBnxVmdmcWo6r5nQejjNFlN/dDOzTvxNl6hlJ54iRoC3KdgzCgrep4QekK3xIP5Gg5ITd7JOy39+DwgRvzudnAVyXq7a/EfG8yJG7/0YENWrfx/JlybOqXrTibvu9dfpX78PL7QWeOn29Pp6ZjPdn55JUQNnFbyfKolxFnGH3a3QcouburpONedhxQ==,iv:5t9ncAX0NMzx7C8n3DuB11owm6BfycCMGhayXOFfCas=,tag:byQGhIdsaWb+8a+qNcvqOg==,type:comment]
+    TMDB_NSFW: ENC[AES256_GCM,data:3oZBOQ==,iv:DGK2AxqHySUSrWCZgIRK6idMcS3vTwR7pEsRizV4g6E=,tag:1a3jOBrqmKtKreJDQUjOLw==,type:str]
+    MAL_API: ENC[AES256_GCM,data:va+Ymli+jBm53DOEpqR8ou8wBu847Fae8UgL+5f82H4=,iv:NI2w2jYqidF2FV98g9Wg2PyIsxDtah4nxU3iKaWpCe0=,tag:sFouYkuk/+W48o2Q+pvy6Q==,type:str]
+    #ENC[AES256_GCM,data:jDvy2lFpSPeon7e0Hp1ocJN8HZeUNB5DznbgyhC8jE+6FaFds1fc5d948erbFmWhGjmZhXsVz0kkHboQS2z6iRQb/i5T/8Y=,iv:86oeaF+KU4AAjFz2ilwj9b/qqgtjVFGNKPRzuDB7I3k=,tag:yy07kqLRKGNQ/yRVDgrouw==,type:comment]
+    MAL_NSFW: ENC[AES256_GCM,data:o2XgsQ==,iv:2CbjEUYXHCO2k3OhWaS0eWlTKvpCvBGkmL1hfcMHDZI=,tag:sBMeEh1aeXlmxAntWot7Aw==,type:str]
+    MU_NSFW: ENC[AES256_GCM,data:1Jq7GQ==,iv:Ua87tetwaJgGCW2f6pT9ur5N5IvzsojwfprgH3axCWY=,tag:ocyM51QZgvVVVw25uYMeBw==,type:str]
+    IGDB_ID: ENC[AES256_GCM,data:L1r1sHjnRrXmHby5VIjwN9Wn5w/yCIDDDut5J/CE,iv:5IHfoqx/qUQg8I1VwrfIISvo1iaSrbSwAYpBds1e//M=,tag:mM2FjJxBgyv4Np+BgX74Dw==,type:str]
+    IGDB_SECRET: ENC[AES256_GCM,data:I2mfYqWNcY7WpYSvzmLx8+Awfs+DX3jtXZokYzSx,iv:2WfwYjmrTWfXmIZkRWL0/HkUp2N+Uc7wz8HYVJIVvmc=,tag:fiNS2hTDnmSLmC89iOxM8g==,type:str]
+    IGDB_NSFW: ENC[AES256_GCM,data:Y9gghA==,iv:a2cjbW2Us/wHEENz7i5tixTguYvn4mhkmbpvp79amUI=,tag:sC7knkVrpmIBxIaZbN0Z2A==,type:str]
+    #ENC[AES256_GCM,data:a0jFd/pbRUaflaKZeL0=,iv:MKh2pmfkDGb3bCX5RbeEdUYOxjuELhLr0MRgqqTlt1I=,tag:OL8I4rofe/oPnL3YyUpT9g==,type:comment]
+    #ENC[AES256_GCM,data:cNmjFHNhTqZhbYDn4d4=,iv:tAp6OFqDzePGtlW1I7B/T48dl+LKKAXipVs9ONcYnU0=,tag:p5N41ueWKk2/b91B+JaHOw==,type:comment]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUY1lDWDZtTWhCem9Fd2NX
+            VjVpMFRGYmlxMDRYNm1GNTYvR2w1dVQxdlFjCnlwL3ZWRm5IbHIxNE1VZ1V4c0hB
+            cHUxM2t5YmFlRmttWnlpVWJhT1FkOTgKLS0tIHdNeG5ZL0V2VTZnZVFMakFJN3Ix
+            L1JtcCtwd0p4Y0ZxTXFpUFRTckxwWEkKDyzxU7JDuz4v1MN/1B/ynEbpx/8A8AND
+            wuY2EdT8adyZ11xnFsPI/Jyq7YXKufEJD2fC/08QJbuxuLrOWmDPSg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1xjn3s84lvkfgrrhxu3crl8xy08ysf4l7h9cudgz6ch8uvsq8jfnst3e7l8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-06T20:59:33Z"
+    mac: ENC[AES256_GCM,data:IyRlY/bbxzx5vyzb2PgycPRdyCVQBwuBq/odyI7HdcJzMvburEhyaqVVVFjFo3xspW7z2acX5rIFEEPgQdzLYNDedXeviXWSGlNepDVEYSZkvGzXVLh9QETwZ9abVH1UJms8I2dRnLDSs6orzTPp+v1tPJEGOMLy+7dHvPofC1g=,iv:HbgGcKTlNmp+PDDO7zMMHtaSSxVEmZI/95K7OcEmRio=,tag:x/iPmgIxxlkfXD9K7Xa8ZQ==,type:str]
+    version: 3.13.3

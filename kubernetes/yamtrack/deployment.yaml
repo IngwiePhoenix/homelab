@@ -81,6 +81,8 @@ spec:
                 name: yamtrack-cm
             - secretRef:
                 name: yamtrack-env
+            - secretRef:
+                name: yamtrack-extra-env
           env:
             - name: DB_HOST
               valueFrom:
