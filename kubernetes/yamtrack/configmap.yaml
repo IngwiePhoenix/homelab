@@ -9,3 +9,5 @@ data:
   SOCIAL_PROVIDERS: allauth.socialaccount.providers.openid_connect
   ACCOUNT_DEFAULT_HTTP_PROTOCOL: https
   REDIRECT_LOGIN_TO_SSO: "true"
+  WEB_CONCURRENCY: "4"
+  SOCIALACCOUNT_ONLY: "True"
