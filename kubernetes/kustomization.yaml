@@ -57,3 +57,4 @@ resources:
   - filex/flux.yaml
   - wyrmrss/flux.yaml
   - libretranslate/flux.yaml
+  - yamtrack/flux.yaml
