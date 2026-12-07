@@ -24,8 +24,7 @@ spec:
             claimName: config-pvc
       containers:
         - name: app
-          #image: "ghcr.io/thebadfella/pinchflat-ngx:2026.11.3"
-          image: registry.k8s.io/pause:3.6
+          image: "ghcr.io/thebadfella/pinchflat-ngx:2026.11.3"
           imagePullPolicy: Always
           envFrom:
             - secretRef:
