@@ -58,3 +58,4 @@ resources:
   - wyrmrss/flux.yaml
   - libretranslate/flux.yaml
   - yamtrack/flux.yaml
+  - pinchflat.yaml
