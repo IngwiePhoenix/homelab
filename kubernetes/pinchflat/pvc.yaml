@@ -4,7 +4,7 @@ metadata:
   name: config-pvc
   namespace: pinchflat
 spec:
-  storageClassName: nfs-bunker
+  storageClassName: local-bunker
   accessModes:
     - ReadWriteOnce
   resources:

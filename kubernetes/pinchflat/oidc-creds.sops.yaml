@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: pinchflat-oidc
+    namespace: pinchflat
+stringData:
+    OIDC_ISSUER: ENC[AES256_GCM,data:k7NxY4ZOWmrJug9RRR6ieyAXMXm5b5h2JkY=,iv:phjxlH1dVSZ9VcvNZkvBNFYD6aX5fKNzjYIaCwDp8II=,tag:GPD+sq54ouq8rI/CnDOsAw==,type:str]
+    OIDC_CLIENT_ID: ENC[AES256_GCM,data:00R07h4AcApd,iv:8BtnnUci9Xq2dalgNSbMF8LdAKZVDeb2vU+BgDO3yJo=,tag:IZ9uoQGXGf4/6K3V1iAy4Q==,type:str]
+    OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:4BnWq8xpYDMb3AINphtsdZuGkW8baqbLfWxEC9mVblE=,iv:UlxwZ6RS3dASZvstK+jtIhMixHgj4GM9Pi94V2zDqag=,tag:24i6naOTmmbve8Htkb5bJg==,type:str]
+    OIDC_REDIRECT_URI: ENC[AES256_GCM,data:5cWma40gFOTrovzr3Zjs5KBl3tIBk/BwMLD2ycWOP19JRoYtzD/Jpu+5Lr8=,iv:eafW7m1txhVlIaNnpHAbDZmLXM14hSjq7MDUx2Wlb2A=,tag:v25OTYoB3kd1CXV8EY65Sg==,type:str]
+    OIDC_PROVIDER_NAME: ENC[AES256_GCM,data:sUn77u1Bnho=,iv:jaaR8U/Zr3c9lz5md1z2XHzByVwBOmz4mSaR2BkIkc4=,tag:M78bX/es+SUIPCkGue803Q==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAyZ1NpdnR0YmxoMWlTb3hL
+            RURBMGtrVDU3bUo0dmtncHc2SHZaK1ROZWxVClJFVlFBOHVtY2RJdWpjaytINEll
+            UzBuVnd1U0lqZDRvZ1NkTTE3UCtDQXcKLS0tIHVqazdPcm5wb2NwMndIdHVpUG9j
+            cFRJOW9mQkxFWW9FUVFGaFR4NExKVkUKkcWoOlYbkQj68BDBV2u5WKTxsrU9hMze
+            p5j3vEAoofgPKZjzKbBQ7R1mxmQqhgGD+2uMi+2GxCnn1rzwTVORBg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1xjn3s84lvkfgrrhxu3crl8xy08ysf4l7h9cudgz6ch8uvsq8jfnst3e7l8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-07T18:49:05Z"
+    mac: ENC[AES256_GCM,data:jU3i33hnGM/q3wB41KAul51klimzc4/G+Uac/LzAifJrr9prZHju3ruDyQJ9dpSvxOj6qAyIQQdHfhiIEmlMimrTWzTxacajuH6O9Qy8SiQyTqHgs7ZCgcB/l6y5YeXXDfZLph1sNKPuCpRVwkvxVwrfijp6CCFapBnwziZVRW0=,iv:DwoxNqbicXekAY7c5b68NR/1V0wi0wqtfVy6IfA35p8=,tag:mqDvvyhsadpTHYbq6kdfag==,type:str]
+    version: 3.13.3
