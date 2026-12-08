@@ -28,11 +28,14 @@ spec:
     txtOwnerId: homelab
     txtPrefix: "external-dns-"
 
+    # This instance manages the single authoritative birb.it zone.
+    # See README.md for adding multiple suffixes or additional DNS zones.
     domainFilters:
       - birb.it
     annotationPrefix: external-dns.kubernetes.io/
     sources:
       - service
+      - ingress
       - traefik-proxy
 
     # Only expose LoadBalancer Services, and keep the first run in dry-run.
@@ -77,8 +80,10 @@ spec:
               secretKeyRef:
                 name: technitium-creds
                 key: password
+          # The webhook manages one authoritative zone per instance.
           - name: ZONE
             value: birb.it
+          # Semicolon-separated allow-list; keep in sync with domainFilters above.
           - name: DOMAIN_FILTERS
             value: birb.it
           - name: LOG_LEVEL
