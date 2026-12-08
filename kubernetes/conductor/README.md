@@ -7,14 +7,15 @@ the chart's ClusterIP service remains available to in-cluster workers.
 
 ## Backends
 
-- PostgreSQL is provided by the EasyMile operator for workflow state and
-  task queues.
+- PostgreSQL is provided by the EasyMile operator for workflow state,
+  task queues, and workflow/task indexing and search. Conductor is configured
+  to use its native PostgreSQL indexing backend, so no Elasticsearch or
+  OpenSearch service needs to be deployed.
 - Valkey is provisioned through the repository's Kro `Valkey` resource and
   is used for distributed workflow-execution locks.
-- Workflow indexing/search is disabled. Conductor's PostgreSQL persistence
-  backend does not replace the Elasticsearch/OpenSearch indexing backend;
-  enabling UI search later requires deploying a supported search service.
 
+PostgreSQL indexing keeps the deployment simple, but a dedicated search
+backend may be a better fit if indexing/search volume grows substantially.
 The database credentials and Valkey password are generated in Kubernetes.
 The Helm release references those Secrets; no credential material is stored
 in this component.

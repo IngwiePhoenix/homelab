@@ -82,8 +82,8 @@ spec:
       existingSecret: conductor-db-creds
       existingSecretKey: PASSWORD
 
-    # PostgreSQL provides workflow state and queues. Workflow indexing/search
-    # remains disabled; enabling it requires a supported search backend.
+    # PostgreSQL provides state, queues, and indexing/search; no external
+    # Elasticsearch/OpenSearch service is needed.
     elasticsearch:
       enabled: false
 
@@ -95,6 +95,11 @@ spec:
 
     config:
       extra:
+        # The chart disables indexing when its Elasticsearch integration is
+        # off. Explicitly select Conductor's native PostgreSQL index backend.
+        conductor.indexing.enabled: "true"
+        conductor.indexing.type: "postgres"
+        conductor.elasticsearch.version: "0"
         conductor.redis-lock.serverType: "SINGLE"
         conductor.redis-lock.serverPassword: "${CONDUCTOR_REDIS_LOCK_PASSWORD}"
 
