@@ -17,6 +17,7 @@ spec:
     - name: postgres-instance
     - name: kro-rgd-valkey
     - name: traefik-ingress
+    - name: voidauth
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
