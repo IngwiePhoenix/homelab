@@ -1,0 +1,27 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: conductor-db
+  namespace: conductor
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: conductor
+  masterRole: conductor-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: conductor-db-user
+  namespace: conductor
+spec:
+  mode: MANAGED
+  rolePrefix: conductor
+  privileges:
+    - privilege: OWNER
+      database:
+        name: conductor-db
+      generatedSecretName: conductor-db-creds
