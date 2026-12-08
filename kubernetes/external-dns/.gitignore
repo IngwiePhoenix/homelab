@@ -1,2 +1,2 @@
 # Plaintext staging file only; commit the SOPS-encrypted counterpart.
-/technitium-creds.yaml
+/providers/technitium-creds.yaml

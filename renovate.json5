@@ -91,7 +91,7 @@
         '/^docker\\/.+\\.ya?ml$/'
       ],
       matchStrings: [
-        '# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s+(?:version|tag):\\s*"?(?<currentValue>[^"\\s]+)"?',
+        '# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?\\s+(?:version|tag):\\s*"?(?<currentValue>[^"\\s]+)"?',
       ],
     },
     {
