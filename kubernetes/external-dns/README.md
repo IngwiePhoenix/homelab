@@ -23,17 +23,23 @@ are ready.
   Kro; the provider phase waits for the RGD to be installed and also depends
   on the internal Traefik source.
 
-The current provider instances are:
+The currently configured provider instance is:
 
 | Instance | Root domain | Technitium zone | TXT owner ID | Credentials Secret |
 | --- | --- | --- | --- | --- |
 | `external-dns-birb-it` | `birb.it` | `birb.it` | `birb.it` | `technitium-creds` |
-| `external-dns-example-net` | `example.net` | `example.net` | `example.net` | `technitium-creds` |
 
-Both instances watch the same Kubernetes sources, but the root-domain filter
-limits each one to its own zone and subdomains. They run separate Helm
-releases and webhook sidecars in the shared `external-dns` namespace, and
-they can use the same Technitium server and credentials.
+Each additional root domain gets its own provider instance, Helm release,
+and webhook sidecar in the shared `external-dns` namespace. Instances can
+watch the same Kubernetes sources and use the same Technitium server and
+credentials; their non-overlapping root-domain filters keep their record
+sets isolated.
+
+The earlier example name `example.net` is reserved for documentation use
+and is not available for ordinary registration. This PR therefore does not
+ship it as an active provider instance. Use the manifest pattern below with
+the actual second domain you control. See the
+[IANA reserved domains list](https://www.iana.org/domains/reserved).
 
 The RGD uses the supplied `rootDomain` directly as ExternalDNS's
 `txtOwnerId`, and uses it for the webhook's `ZONE`, `DOMAIN_FILTERS`,
@@ -55,21 +61,22 @@ Technitium credentials are preferred.
 
 To add another independent zone:
 
-1. Create the authoritative zone (for example, `example.org`) in Technitium.
-2. Add `providers/example.org.yaml` using this shape:
+1. Create your actual authoritative root zone in Technitium.
+2. Add `providers/<root-domain>.yaml` using this shape, replacing the
+   placeholders with the domain and a DNS-safe instance slug:
 
    ```yaml
    apiVersion: kro.k8s.birb.it/v1alpha1
    kind: ExternalDNSProvider
    metadata:
-     name: external-dns-example-org
+     name: external-dns-<domain-slug>
      namespace: flux-system
    spec:
-     rootDomain: example.org
+     rootDomain: <your-real-root-domain>
      credentialsSecret: technitium-creds
    ```
 
-3. Add `example.org.yaml` to `providers/kustomization.yaml`.
+3. Add the new filename to `providers/kustomization.yaml`.
 
 The instance metadata name becomes the HelmRelease and Helm release name.
 Use a DNS-safe name such as `external-dns-example-org`; the
@@ -121,9 +128,9 @@ provided by `providers.kubernetesIngress.publishedService.enabled`.
 
 ## Credentials and Technitium setup
 
-1. Create each authoritative root zone in Technitium (currently
-   `birb.it` and `example.net`) and make the HTTPS API endpoint reachable
-   from the cluster.
+1. Create each actual authoritative root zone in Technitium (currently
+   `birb.it`, plus any additional domain you control) and make the HTTPS
+   API endpoint reachable from the cluster.
 2. Create a dedicated Technitium user named `external-dns-webhook` and grant
    it membership in the DNS admin group, as described in the
    [webhook credential guide](https://github.com/djr747/external-dns-technitium-webhook/blob/v2.0.3/docs/CREDENTIALS_SETUP.md).

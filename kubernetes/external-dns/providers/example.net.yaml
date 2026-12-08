@@ -1,8 +1,0 @@
-apiVersion: kro.k8s.birb.it/v1alpha1
-kind: ExternalDNSProvider
-metadata:
-  name: external-dns-example-net
-  namespace: flux-system
-spec:
-  rootDomain: example.net
-  credentialsSecret: technitium-creds
