@@ -82,12 +82,12 @@ spec:
       existingSecret: conductor-db-creds
       existingSecretKey: PASSWORD
 
-    # PostgreSQL provides state, queues and indexing. This avoids an
-    # Elasticsearch deployment and uses the existing database operator.
+    # PostgreSQL provides workflow state and queues. Workflow indexing/search
+    # remains disabled; enabling it requires a supported search backend.
     elasticsearch:
       enabled: false
 
-    # Conductor requires a distributed lock provider for production.
+    # Conductor uses Valkey for distributed workflow-execution locks.
     lock:
       type: redis
       redis:
@@ -95,10 +95,6 @@ spec:
 
     config:
       extra:
-        conductor.external-payload-storage.type: "postgres"
-        conductor.indexing.enabled: "true"
-        conductor.indexing.type: "postgres"
-        conductor.elasticsearch.version: "0"
         conductor.redis-lock.serverType: "SINGLE"
         conductor.redis-lock.serverPassword: "${CONDUCTOR_REDIS_LOCK_PASSWORD}"
 
