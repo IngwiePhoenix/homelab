@@ -59,3 +59,4 @@ resources:
   - libretranslate/flux.yaml
   - yamtrack/flux.yaml
   - pinchflat/flux.yaml
+  - conductor/flux.yaml
