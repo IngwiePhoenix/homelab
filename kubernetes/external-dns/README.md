@@ -12,6 +12,8 @@ are ready.
 
 ## Layout and reconciliation
 
+- `install/namespace.yaml` creates the shared `external-dns` target namespace
+  before credentials and provider instances are applied.
 - `install/helm-repo.yaml` keeps the ExternalDNS HelmRepository in
   `flux-system`.
 - `install/external-dns-rgd.yaml` defines the `ExternalDNSProvider` API
