@@ -1,1 +1,2 @@
 .tmp/*
+/kubernetes/external-dns/technitium-creds.yaml

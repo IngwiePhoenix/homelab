@@ -43,6 +43,8 @@ spec:
     ingressRoute:
       dashboard:
         enabled: true
+        annotations:
+          external-dns.kubernetes.io/target: "10.10.10.10"
         entryPoints: ["websecure"]
         matchRule: "Host(`traefik.birb.it`) && (PathPrefix(`/dashboard`) || PathPrefix(`/api`))"
         middlewares:
