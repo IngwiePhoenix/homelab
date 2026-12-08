@@ -1,0 +1,8 @@
+apiVersion: kro.k8s.birb.it/v1alpha1
+kind: ExternalDNSProvider
+metadata:
+  name: external-dns-birb-it
+  namespace: flux-system
+spec:
+  rootDomain: birb.it
+  credentialsSecret: technitium-creds

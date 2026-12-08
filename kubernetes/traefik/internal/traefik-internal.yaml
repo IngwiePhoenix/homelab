@@ -36,6 +36,10 @@ spec:
       kubernetesIngress:
         enabled: true
         ingressClass: traefik-internal
+        # Populate .status.loadBalancer.ingress on standard Ingress resources.
+        # ExternalDNS uses this status as the target for Piped and other Ingresses.
+        publishedService:
+          enabled: true
     ingressClass:
       enabled: true
       isDefaultClass: false
@@ -43,6 +47,8 @@ spec:
     ingressRoute:
       dashboard:
         enabled: true
+        annotations:
+          external-dns.kubernetes.io/target: "10.10.10.10"
         entryPoints: ["websecure"]
         matchRule: "Host(`traefik.birb.it`) && (PathPrefix(`/dashboard`) || PathPrefix(`/api`))"
         middlewares:

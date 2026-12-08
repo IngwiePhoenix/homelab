@@ -1,0 +1,127 @@
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: external-dns-provider.kro.k8s.birb.it
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: ExternalDNSProvider
+    group: kro.k8s.birb.it
+    scope: Namespaced
+
+    spec:
+      rootDomain: string | required=true
+      credentialsSecret: string | required=true
+
+  resources:
+    - id: helmRelease
+      readyWhen:
+        - ${helmRelease.status.?conditions.orValue([]).exists(c, c.type == "Ready" && c.status == "True")}
+      template:
+        apiVersion: helm.toolkit.fluxcd.io/v2
+        kind: HelmRelease
+        metadata:
+          name: ${schema.metadata.name}
+          namespace: flux-system
+        spec:
+          interval: 1h
+          releaseName: ${schema.metadata.name}
+          targetNamespace: external-dns
+          install:
+            createNamespace: true
+          chart:
+            spec:
+              chart: external-dns
+              # Renovate updates this chart version in the RGD template.
+              # renovate: datasource=helm depName=external-dns registryUrl=https://kubernetes-sigs.github.io/external-dns/
+              version: "1.24.0"
+              sourceRef:
+                kind: HelmRepository
+                name: external-dns-helmrepo
+                namespace: flux-system
+              interval: 1h
+          values:
+            replicaCount: 1
+            revisionHistoryLimit: 2
+            interval: 1m
+
+            # Each provider owns exactly one authoritative root domain.
+            policy: upsert-only
+            registry: txt
+            txtOwnerId: ${schema.spec.rootDomain}
+            txtPrefix: "external-dns-"
+
+            domainFilters:
+              - ${schema.spec.rootDomain}
+            annotationPrefix: external-dns.kubernetes.io/
+            sources:
+              - service
+              - ingress
+              - traefik-proxy
+
+            # Start safely: discover desired records without applying changes.
+            extraArgs:
+              dry-run: true
+              service-type-filter:
+                - LoadBalancer
+
+            logLevel: info
+            logFormat: json
+            service:
+              enabled: false
+
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+                ephemeral-storage: 512Mi
+
+            provider:
+              name: webhook
+              webhook:
+                image:
+                  repository: ghcr.io/djr747/external-dns-technitium-webhook
+                  # renovate: datasource=docker depName=ghcr.io/djr747/external-dns-technitium-webhook
+                  tag: v2.0.3
+                  pullPolicy: IfNotPresent
+                env:
+                  # Replace this placeholder with the HTTPS API URL before enabling Flux.
+                  - name: TECHNITIUM_URL
+                    value: "https://technitium.example.invalid:53443"
+                  - name: TECHNITIUM_USERNAME
+                    valueFrom:
+                      secretKeyRef:
+                        name: ${schema.spec.credentialsSecret}
+                        key: username
+                  - name: TECHNITIUM_PASSWORD
+                    valueFrom:
+                      secretKeyRef:
+                        name: ${schema.spec.credentialsSecret}
+                        key: password
+                  - name: ZONE
+                    value: ${schema.spec.rootDomain}
+                  - name: DOMAIN_FILTERS
+                    value: ${schema.spec.rootDomain}
+                  - name: LOG_LEVEL
+                    value: INFO
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 128Mi
+                  limits:
+                    cpu: 500m
+                    memory: 256Mi
+                    ephemeral-storage: 2Gi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  runAsNonRoot: true
+                  runAsUser: 65532
+                  runAsGroup: 65532
+                  capabilities:
+                    drop: ["ALL"]
+                  seccompProfile:
+                    type: RuntimeDefault

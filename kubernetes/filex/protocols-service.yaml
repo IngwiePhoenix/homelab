@@ -5,6 +5,8 @@ metadata:
   namespace: filex
   annotations:
     projectcalico.org/loadBalancerIPs: '["10.10.10.11"]'
+    external-dns.kubernetes.io/hostname: filex-protocols.birb.it
+    external-dns.kubernetes.io/target: "10.10.10.11"
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local
