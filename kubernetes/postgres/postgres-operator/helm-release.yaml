@@ -36,5 +36,5 @@ spec:
 
     args:
       - --leader-elect
-      - --reconcile-timeout=60s
-      - --resync-period=120s
+      - --reconcile-timeout=3m
+      - --resync-period=5m
