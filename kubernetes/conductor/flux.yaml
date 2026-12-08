@@ -24,19 +24,19 @@ spec:
       name: conductor-helmrelease
       namespace: flux-system
 ---
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: conductor-workers
-  namespace: flux-system
-spec:
-  interval: 1h
-  retryInterval: 1m
-  timeout: 5m
-  sourceRef:
-    kind: GitRepository
-    name: homelab-repo
-  path: ./kubernetes/conductor/worker-template
-  prune: true
-  dependsOn:
-    - name: conductor-core
+#apiVersion: kustomize.toolkit.fluxcd.io/v1
+#kind: Kustomization
+#metadata:
+#  name: conductor-workers
+#  namespace: flux-system
+#spec:
+#  interval: 1h
+#  retryInterval: 1m
+#  timeout: 5m
+#  sourceRef:
+#    kind: GitRepository
+#    name: homelab-repo
+#  path: ./kubernetes/conductor/worker-template
+#  prune: true
+#  dependsOn:
+#    - name: conductor-core
