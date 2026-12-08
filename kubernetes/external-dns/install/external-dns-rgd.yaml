@@ -59,11 +59,22 @@ spec:
               - ingress
               - traefik-proxy
 
+            # The key is injected from the provider Secret and expanded by Kubernetes.
+            # The printf expression escapes the dollar sign through the chart's tpl rendering.
+            env:
+              - name: TXT_ENCRYPT_AES_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: ${schema.spec.credentialsSecret}
+                    key: txt-encrypt-aes-key
+
             # Start safely: discover desired records without applying changes.
             extraArgs:
               dry-run: true
               service-type-filter:
                 - LoadBalancer
+              txt-encrypt-enabled: true
+              txt-encrypt-aes-key: '{{ printf "$" }}(TXT_ENCRYPT_AES_KEY)'
 
             logLevel: info
             logFormat: json

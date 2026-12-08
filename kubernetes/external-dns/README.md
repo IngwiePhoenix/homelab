@@ -59,6 +59,24 @@ The existing provider manifests use the shared `technitium-creds` Secret.
 A different Secret name can be supplied for an individual zone if separate
 Technitium credentials are preferred.
 
+The referenced Secret must contain three keys:
+
+- `username`: Technitium API username.
+- `password`: Technitium API password.
+- `txt-encrypt-aes-key`: a stable, randomly generated 32-byte AES-256-GCM key,
+  stored as standard Base64.
+
+The RGD enables ExternalDNS TXT encryption on every provider. It injects
+`txt-encrypt-aes-key` into the main ExternalDNS container as
+`TXT_ENCRYPT_AES_KEY`, then configures `--txt-encrypt-aes-key` using
+Kubernetes' container-argument environment expansion. The RGD and HelmRelease
+contain only the variable reference, not the secret value.
+
+The key is shared by providers using the same credentials Secret. Keep it
+stable and backed up. If providers use different Secrets, each Secret may
+have its own key, but that key must remain unchanged for the lifetime of
+the corresponding provider's encrypted TXT records.
+
 To add another independent zone:
 
 1. Create your actual authoritative root zone in Technitium.
@@ -152,7 +170,19 @@ provided by `providers.kubernetesIngress.publishedService.enabled`.
    stringData:
      username: external-dns-webhook
      password: REPLACE_WITH_THE_GENERATED_PASSWORD
+     # Generate with: openssl rand -base64 32
+     txt-encrypt-aes-key: REPLACE_WITH_THE_GENERATED_BASE64_KEY
    ```
+
+   Generate the encryption key separately:
+
+   ```sh
+   openssl rand -base64 32
+   ```
+
+   Paste the output into `txt-encrypt-aes-key`. This produces 32 random
+   bytes encoded as Base64, as required by ExternalDNS. Do not regenerate the
+   key when recreating the Secret or changing provider manifests.
 
    ```sh
    sops --encrypt --in-place kubernetes/external-dns/providers/technitium-creds.yaml
@@ -170,6 +200,40 @@ provided by `providers.kubernetesIngress.publishedService.enabled`.
 
 The webhook requires HTTPS (normally port `53443`) and validates the server
 certificate. Do not disable TLS verification.
+
+## TXT ownership metadata encryption
+
+The RGD enables ExternalDNS TXT encryption with AES-256-GCM. This protects
+the ownership metadata stored in TXT record values, including the owning
+Kubernetes resource and namespace. The encryption key is read from the
+`txt-encrypt-aes-key` entry in the provider's `credentialsSecret`.
+
+Encryption protects only the TXT **value**. DNS record names, hostnames,
+A/AAAA/CNAME targets, the `external-dns-` TXT record prefix, and ordinary
+DNS query results remain visible to anyone who can query the zone.
+
+ExternalDNS can still read existing plaintext ownership TXT values after
+encryption is enabled, but it does not automatically rewrite every unchanged
+record just because the flag was switched on. If an earlier non-encrypted
+deployment already wrote TXT values, those values remain plaintext until
+their ownership records are rewritten. The ExternalDNS component in this
+repository remains staged and dry-run by default, so a first real activation
+with the encrypted template will write encrypted TXT values from the start.
+
+**Keep the key stable.** ExternalDNS supports one active TXT encryption key
+per instance. Replacing it without migrating existing encrypted TXT values
+makes those records unreadable to that instance, so it will treat them as
+unowned. Key rotation requires stopping the controllers and migrating all
+existing TXT values with the old and new keys before restarting them. Back up
+the SOPS-encrypted Secret securely and do not casually regenerate the key.
+
+The chart passes the key to ExternalDNS through a command-line flag populated
+from a Secret-backed environment variable. The plaintext value is not stored
+in the RGD or HelmRelease values, although it is available to the running
+ExternalDNS process and privileged users able to inspect its container.
+
+See the upstream [TXT registry encryption documentation](https://kubernetes-sigs.github.io/external-dns/v0.24.0/docs/registry/txt/)
+for implementation details and the manual key-rotation procedure.
 
 ## Activation and safe rollout
 
