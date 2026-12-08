@@ -1,0 +1,120 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: conductor-helmrelease
+  namespace: flux-system
+spec:
+  interval: 15m
+  releaseName: conductor
+  targetNamespace: conductor
+
+  chart:
+    spec:
+      chart: conductor
+      version: "0.3.1"
+      sourceRef:
+        kind: HelmRepository
+        name: globalart-helmrepo
+        namespace: flux-system
+      interval: 1h
+
+  install:
+    remediation:
+      retries: 3
+
+  upgrade:
+    remediation:
+      retries: 3
+
+  # The chart does not expose initContainers. Keep the chart unmodified and
+  # add the repository-standard dependency checks through Flux's post-renderer.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: conductor
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: conductor
+              spec:
+                template:
+                  spec:
+                    initContainers:
+                      - name: wait-for-postgres
+                        image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+                        imagePullPolicy: IfNotPresent
+                        envFrom:
+                          - secretRef:
+                              name: conductor-db-creds
+                        command: ["wait4x"]
+                        args:
+                          - postgres
+                          - postgres://$(LOGIN):$(PASSWORD)@$(HOST):$(PORT)/$(DATABASE)
+                          - --timeout
+                          - 10m
+                      - name: wait-for-valkey
+                        image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+                        imagePullPolicy: IfNotPresent
+                        command: ["wait4x"]
+                        args:
+                          - tcp
+                          - cache-valkey:6379
+                          - --timeout
+                          - 10m
+
+  values:
+    image:
+      repository: conductoross/conductor
+      # renovate: datasource=docker depName=conductoross/conductor
+      tag: "3.34.10"
+      pullPolicy: IfNotPresent
+
+    postgres:
+      host: default-cluster-rw.postgres.svc.cluster.local
+      port: 5432
+      database: conductor
+      username: conductor
+      existingSecret: conductor-db-creds
+      existingSecretKey: PASSWORD
+
+    # PostgreSQL provides workflow state and queues. Workflow indexing/search
+    # remains disabled; enabling it requires a supported search backend.
+    elasticsearch:
+      enabled: false
+
+    # Conductor uses Valkey for distributed workflow-execution locks.
+    lock:
+      type: redis
+      redis:
+        address: redis://cache-valkey.conductor.svc.cluster.local:6379
+
+    config:
+      extra:
+        conductor.redis-lock.serverType: "SINGLE"
+        conductor.redis-lock.serverPassword: "${CONDUCTOR_REDIS_LOCK_PASSWORD}"
+
+    # The database operator generates the role name and password. Valkey's
+    # Kro resource generates its ACL password through External Secrets.
+    extraEnv:
+      - name: SPRING_DATASOURCE_USERNAME
+        valueFrom:
+          secretKeyRef:
+            name: conductor-db-creds
+            key: LOGIN
+      - name: CONDUCTOR_REDIS_LOCK_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: cache-auth
+            key: password
+
+    service:
+      type: ClusterIP
+      port: 8080
+
+    oauth2Proxy:
+      enabled: false

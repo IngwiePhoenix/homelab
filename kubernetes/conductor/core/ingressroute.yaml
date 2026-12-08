@@ -1,0 +1,17 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: conductor-ir
+  namespace: conductor
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`conductor.birb.it`)
+      kind: Rule
+      middlewares:
+        - name: voidauth-tm
+          namespace: voidauth
+      services:
+        - name: conductor
+          port: http
