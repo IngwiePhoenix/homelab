@@ -5,7 +5,8 @@ resources:
   - postgres.yaml
   - certificate.yaml
   - configmap.yaml
-  - component-creds.yaml
+  - component-telegram-creds.yaml
+  - component-signal-creds.yaml
   - pvc.yaml
   - deployment.yaml
   - services.yaml
