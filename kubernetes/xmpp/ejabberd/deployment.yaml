@@ -105,6 +105,16 @@ spec:
                 secretKeyRef:
                   name: ejabberd-db-creds
                   key: PASSWORD
+            - name: EJABBERD_MACRO_TELEGRAM_COMPONENT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: component-telegram-password
+                  key: password
+            - name: EJABBERD_MACRO_SIGNAL_COMPONENT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: component-signal-password
+                  key: password
           ports:
             - name: xmpp-client
               containerPort: 5222

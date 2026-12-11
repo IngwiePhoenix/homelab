@@ -17,10 +17,20 @@ spec:
     - name: cert-manager-issuers
     - name: local-path-provisioner
     - name: postgres-instance
+    - name: external-secrets-install
+    - name: reflector
   healthChecks:
     - apiVersion: cert-manager.io/v1
       kind: Certificate
       name: xmpp-certm
+      namespace: ejabberd
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: component-telegram-password
+      namespace: ejabberd
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: component-signal-password
       namespace: ejabberd
     - apiVersion: apps/v1
       kind: Deployment
@@ -52,3 +62,51 @@ spec:
       kind: Deployment
       name: movim-app
       namespace: movim
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: xmpp-slidge-telegram
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/xmpp/bridges/slidge-telegram
+  prune: true
+  dependsOn:
+    - name: local-path-provisioner
+    - name: xmpp-ejabberd
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: slidge-telegram-app
+      namespace: slidge-telegram
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: xmpp-slidge-signal
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/xmpp/bridges/slidge-signal
+  prune: true
+  dependsOn:
+    - name: local-path-provisioner
+    - name: xmpp-ejabberd
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: slidge-signal-app
+      namespace: slidge-signal
