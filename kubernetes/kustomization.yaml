@@ -60,3 +60,4 @@ resources:
   - yamtrack/flux.yaml
   - pinchflat/flux.yaml
   - conductor/flux.yaml
+  - headplane/flux.yaml
