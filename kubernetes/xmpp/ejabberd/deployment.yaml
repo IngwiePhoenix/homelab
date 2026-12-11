@@ -150,10 +150,16 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           securityContext:
-            allowPrivilegeEscalation: false
+            # The upstream image applies cap_net_bind_service=+ep to beam.smp.
+            # Retain only that capability so Linux can exec the capability-aware
+            # VM binary successfully. This image capability is required even
+            # though our XMPP/HTTP listeners all use unprivileged ports.
+            allowPrivilegeEscalation: true
             capabilities:
               drop:
                 - ALL
+              add:
+                - NET_BIND_SERVICE
           resources:
             requests:
               cpu: 150m
