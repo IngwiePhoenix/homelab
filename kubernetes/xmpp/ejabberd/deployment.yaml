@@ -1,0 +1,163 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ejabberd-app
+  namespace: ejabberd
+  labels:
+    app: ejabberd
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ejabberd
+  template:
+    metadata:
+      labels:
+        app: ejabberd
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 9000
+        runAsGroup: 9000
+        fsGroup: 9000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-postgres
+          image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          imagePullPolicy: IfNotPresent
+          args:
+            - postgres
+            - postgres://$(LOGIN):$(PASSWORD)@$(HOST):$(PORT)/$(DATABASE)
+            - --timeout
+            - 10m
+          envFrom:
+            - secretRef:
+                name: ejabberd-db-creds
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+        - name: wait-for-certificate
+          image: busybox:1.37.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              until [ -s /tls/tls.crt ] && [ -s /tls/tls.key ]; do
+                sleep 2
+              done
+          volumeMounts:
+            - name: tls
+              mountPath: /tls
+              readOnly: true
+          resources:
+            requests:
+              cpu: 5m
+              memory: 8Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+      volumes:
+        - name: config
+          configMap:
+            name: ejabberd-cm
+        - name: mnesia
+          persistentVolumeClaim:
+            claimName: ejabberd-pvc
+        - name: tls
+          secret:
+            secretName: xmpp-tls
+            defaultMode: 0440
+      containers:
+        - name: app
+          image: ghcr.io/processone/ejabberd:26.09 # renovate: datasource=docker depName=ghcr.io/processone/ejabberd
+          imagePullPolicy: IfNotPresent
+          env:
+            # Keep the Mnesia node identity stable across Deployment pod replacements.
+            - name: ERLANG_NODE_ARG
+              value: ejabberd@localhost
+            - name: EJABBERD_MACRO_SQL_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: ejabberd-db-creds
+                  key: HOST
+            - name: EJABBERD_MACRO_SQL_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: ejabberd-db-creds
+                  key: LOGIN
+            - name: EJABBERD_MACRO_SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ejabberd-db-creds
+                  key: PASSWORD
+          ports:
+            - name: xmpp-client
+              containerPort: 5222
+              protocol: TCP
+            - name: xmpp-proxy
+              containerPort: 5223
+              protocol: TCP
+            - name: http
+              containerPort: 5280
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /opt/ejabberd/conf/ejabberd.yml
+              subPath: ejabberd.yml
+              readOnly: true
+            - name: mnesia
+              mountPath: /opt/ejabberd/database
+            - name: tls
+              mountPath: /opt/ejabberd/conf/tls
+              readOnly: true
+          startupProbe:
+            exec:
+              command:
+                - ejabberdctl
+                - status
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command:
+                - ejabberdctl
+                - status
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - ejabberdctl
+                - status
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 150m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
