@@ -20,3 +20,7 @@ spec:
       kind: Deployment
       name: headplane-app
       namespace: headplane
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age⏎  
