@@ -51,15 +51,19 @@ spec:
         # NFS-backed local-bunker volume is reserved for user-uploaded assets.
         - name: cache
           emptyDir:
+            medium: ""
             sizeLimit: 512Mi
         - name: log
           emptyDir:
+            medium: ""
             sizeLimit: 128Mi
         - name: public-cache
           emptyDir:
+            medium: ""
             sizeLimit: 512Mi
         - name: picture-cache
           emptyDir:
+            medium: ""
             sizeLimit: 1Gi
         - name: images
           persistentVolumeClaim:
