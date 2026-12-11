@@ -18,6 +18,7 @@ data:
       xmpp.birb.it:
         modules:
           mod_disco: {}
+          mod_privilege: {}
 
     loglevel: 4
 
