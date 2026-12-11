@@ -1,0 +1,103 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ejabberd-cm
+  namespace: ejabberd
+data:
+  ejabberd.yml: |
+    hosts:
+      - xmpp.birb.it
+
+    loglevel: 4
+
+    define_macro:
+      ADMIN: admin@xmpp.birb.it
+      SQL_HOST: localhost
+      SQL_USERNAME: ejabberd
+      SQL_PASSWORD: replace-with-secret
+
+    certfiles:
+      - /opt/ejabberd/conf/tls/tls.crt
+      - /opt/ejabberd/conf/tls/tls.key
+
+    default_db: sql
+    update_sql_schema: true
+    sql_type: pgsql
+    sql_server: SQL_HOST
+    sql_port: 5432
+    sql_database: ejabberd
+    sql_username: SQL_USERNAME
+    sql_password: SQL_PASSWORD
+    sql_pool_size: 5
+
+    acl:
+      admin:
+        user: ADMIN
+
+    access_rules:
+      configure:
+        allow: admin
+
+    listen:
+      # Direct client-to-server connections. This listener does not expect a
+      # PROXY header and is the only XMPP port exposed on the LAN LoadBalancer.
+      - port: 5222
+        module: ejabberd_c2s
+        starttls_required: true
+        max_stanza_size: 262144
+
+      # Reserved for a trusted L4 proxy. Connections must begin with a PROXY
+      # protocol header (v2 is supported); do not point ordinary clients here.
+      - port: 5223
+        module: ejabberd_c2s
+        starttls_required: true
+        use_proxy_protocol: true
+        max_stanza_size: 262144
+
+      # Cluster-internal HTTP endpoints for future Movim BOSH/WebSocket use
+      # and the ejabberd Web Admin. Publish through Traefik only when needed.
+      - port: 5280
+        module: ejabberd_http
+        request_handlers:
+          /admin: ejabberd_web_admin
+          /bosh: mod_bosh
+          /ws: ejabberd_http_ws
+
+    modules:
+      mod_adhoc: {}
+      mod_bosh: {}
+      mod_caps: {}
+      mod_carboncopy: {}
+      mod_disco: {}
+      mod_last: {}
+      mod_mam:
+        db_type: sql
+        default: always
+      mod_muc:
+        db_type: sql
+        hosts:
+          - conference.@HOST@
+      mod_offline: {}
+      mod_ping: {}
+      mod_privacy: {}
+      mod_private: {}
+      mod_pubsub:
+        db_type: sql
+        access_createnode: local
+        ignore_pep_from_offline: false
+        last_item_cache: false
+        max_items_node: 1000
+        default_node_config:
+          max_items: 1000
+        hosts:
+          - spaces.@HOST@
+          - comments.@HOST@
+        plugins:
+          - flat
+          - pep
+      mod_roster: {}
+      mod_stream_mgmt: {}
+      mod_time: {}
+      mod_vcard: {}
+      mod_vcard_xupdate: {}
+      mod_version: {}
