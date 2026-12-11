@@ -50,7 +50,7 @@ spec:
             claimName: arcane-pvc
       containers:
         - name: app
-          image: ghcr.io/getarcaneapp/manager:v3.2.1 # renovate: datasource=docker depName=ghcr.io/getarcaneapp/manager
+          image: ghcr.io/getarcaneapp/manager:v3.3.1 # renovate: datasource=docker depName=ghcr.io/getarcaneapp/manager
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef: { name: oidc-creds }
