@@ -33,7 +33,7 @@ spec:
             type: Directory
       containers:
         - name: app
-          image: ghcr.io/chnapy/pkvault:2.5.3
+          image: ghcr.io/chnapy/pkvault:2.6.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: web
