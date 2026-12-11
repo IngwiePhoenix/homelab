@@ -78,7 +78,8 @@ spec:
       host: default-cluster-rw.postgres.svc.cluster.local
       port: 5432
       database: conductor
-      username: conductor
+      # Required because the chart doesn't provide this!
+      username: conductor-0
       existingSecret: conductor-db-creds
       existingSecretKey: PASSWORD
 
