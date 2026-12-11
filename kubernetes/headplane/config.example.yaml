@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: headplane-config
+  namespace: headplane
+type: Opaque
+stringData:
+  config.yaml: |
+    server:
+      host: "0.0.0.0"
+      port: 3000
+      base_path: "/admin"
+      # Public URL only: do not append the /admin base_path.
+      base_url: "https://headplane.birb.it"
+      # Generate a fresh 32-character value with: openssl rand -hex 16
+      cookie_secret: "REPLACE_THIS_WITH_32_CHAR_SECRET"
+      cookie_secure: true
+      data_path: "/var/lib/headplane"
+
+    headscale:
+      # HTTPS URL of the Headscale HTTP API on the external VPS.
+      url: "https://YOUR_HEADSCALE_VPS_HOSTNAME"
+      # Generate on the VPS with: headscale apikeys create
+      api_key: "REPLACE_WITH_HEADSCALE_API_KEY"
+      # Do not set config_path: the VPS config file is intentionally not mounted here.
+
+    integration:
+      agent:
+        enabled: false
+      docker:
+        enabled: false
+      kubernetes:
+        enabled: false
+      proc:
+        enabled: false
