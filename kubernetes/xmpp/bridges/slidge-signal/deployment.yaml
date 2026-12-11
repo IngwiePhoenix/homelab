@@ -36,7 +36,7 @@ spec:
             claimName: slidge-signal-pvc
       containers:
         - name: app
-          image: codeberg.org/slidge/slidgnal:v0.5.1-arm64 # renovate: datasource=docker depName=codeberg.org/slidge/slidgnal
+          image: codeberg.org/slidge/slidgnal:v0.5.0-arm64 # renovate: datasource=docker depName=codeberg.org/slidge/slidgnal
           imagePullPolicy: IfNotPresent
           env:
             - name: SLIDGE_JID
