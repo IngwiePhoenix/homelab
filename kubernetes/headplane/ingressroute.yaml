@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  annotations:
+    external-dns.kubernetes.io/target: "10.10.10.10"
+  name: headplane-ir
+  namespace: headplane
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`headplane.birb.it`) && PathPrefix(`/admin`)
+      kind: Rule
+      services:
+        - name: headplane-svc
+          port: http
