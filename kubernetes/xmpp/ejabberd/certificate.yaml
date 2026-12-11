@@ -7,6 +7,9 @@ spec:
   secretName: xmpp-tls
   dnsNames:
     - xmpp.birb.it
+    - spaces.xmpp.birb.it
+    - comments.xmpp.birb.it
+    - conference.xmpp.birb.it
   issuerRef:
     name: letsencrypt-cloudflare
     kind: ClusterIssuer
