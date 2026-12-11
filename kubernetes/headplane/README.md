@@ -21,8 +21,7 @@ HTTPS; Headscale 0.27.0 or newer is required.
 3. Generate a new 32-character session secret with
    `openssl rand -hex 16` and replace `server.cookie_secret`.
 4. Encrypt the Secret manifest using the repository's root `.sops.yaml`
-   rules, then rename it to the filename already listed in this component's
-   Kustomization:
+   rules, then rename it:
 
    ```sh
    sops --encrypt --in-place config.yaml
@@ -31,8 +30,10 @@ HTTPS; Headscale 0.27.0 or newer is required.
 
    The component-local `.gitignore` excludes the plaintext `config.yaml`.
    Commit only `config.sops.yaml`; never commit the plaintext file.
-5. Confirm `headplane.birb.it` is the desired internal hostname.
-6. When ready, add `- headplane/flux.yaml` to the Apps section of
+5. Add `- config.sops.yaml` to the resources in this component's
+   `kustomization.yaml`.
+6. Confirm `headplane.birb.it` is the desired internal hostname.
+7. When ready, add `- headplane/flux.yaml` to the Apps section of
    `kubernetes/kustomization.yaml`.
 
 The Flux entry is intentionally not added to the root inventory in this PR,
