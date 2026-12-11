@@ -6,12 +6,12 @@ metadata:
 data:
   ejabberd.yml: |
     hosts:
-      - xmpp.birb.it
+      - birb.it
 
     loglevel: 4
 
     define_macro:
-      ADMIN: admin@xmpp.birb.it
+      ADMIN: ingwie@birb.it
       SQL_HOST: localhost
       SQL_USERNAME: ejabberd
       SQL_PASSWORD: replace-with-secret
@@ -76,7 +76,7 @@ data:
       mod_muc:
         db_type: sql
         hosts:
-          - conference.@HOST@
+          - conference.xmpp.@HOST@
       mod_offline: {}
       mod_ping: {}
       mod_privacy: {}
@@ -90,8 +90,8 @@ data:
         default_node_config:
           max_items: 1000
         hosts:
-          - spaces.@HOST@
-          - comments.@HOST@
+          - spaces.xmpp.@HOST@
+          - comments.xmpp.@HOST@
         plugins:
           - flat
           - pep
