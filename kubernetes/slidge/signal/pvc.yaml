@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: slidge-signal-pvc
+  namespace: slidge-signal
+  labels:
+    app: slidge-signal
+  annotations:
+    local-path-provisioner/uid: "10000"
+    local-path-provisioner/gid: "10000"
+    local-path-provisioner/perm: "0700"
+spec:
+  storageClassName: local-bunker
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

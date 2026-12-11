@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slidge-telegram-app
+  namespace: slidge-telegram
+  labels:
+    app: slidge-telegram
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: slidge-telegram
+  template:
+    metadata:
+      labels:
+        app: slidge-telegram
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: slidge-telegram-pvc
+      containers:
+        - name: app
+          image: codeberg.org/slidge/slidgram:v0.5.1 # renovate: datasource=docker depName=codeberg.org/slidge/slidgram
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SLIDGE_JID
+              value: telegram.xmpp.birb.it
+            - name: SLIDGE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: component-telegram-password
+                  key: password
+            - name: SLIDGE_SERVER
+              value: ejabberd-internal-svc.ejabberd.svc.cluster.local
+            - name: SLIDGE_PORT
+              value: "5347"
+            - name: SLIDGE_ADMINS
+              value: ingwie@birb.it
+            - name: SLIDGE_USER_JID_VALIDATOR
+              value: '^ingwie@birb\.it$'
+            - name: SLIDGE_HOME_DIR
+              value: /var/lib/slidge
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/slidge
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

@@ -15,6 +15,8 @@ data:
       SQL_HOST: localhost
       SQL_USERNAME: ejabberd
       SQL_PASSWORD: replace-with-secret
+      TELEGRAM_COMPONENT_PASSWORD: replace-with-secret
+      SIGNAL_COMPONENT_PASSWORD: replace-with-secret
 
     certfiles:
       - /opt/ejabberd/conf/tls/tls.crt
@@ -53,6 +55,17 @@ data:
         starttls_required: true
         use_proxy_protocol: true
         max_stanza_size: 262144
+
+      # XEP-0114 external components. Keep this listener cluster-internal.
+      - ip: 0.0.0.0
+        port: 5347
+        module: ejabberd_service
+        global_routes: false
+        hosts:
+          - "telegram.xmpp.birb.it":
+              password: TELEGRAM_COMPONENT_PASSWORD
+          - "signal.xmpp.birb.it":
+              password: SIGNAL_COMPONENT_PASSWORD
 
       # Cluster-internal HTTP endpoints for future Movim BOSH/WebSocket use
       # and the ejabberd Web Admin. Publish through Traefik only when needed.

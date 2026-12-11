@@ -17,10 +17,20 @@ spec:
     - name: cert-manager-issuers
     - name: local-path-provisioner
     - name: postgres-instance
+    - name: external-secrets-install
+    - name: reflector
   healthChecks:
     - apiVersion: cert-manager.io/v1
       kind: Certificate
       name: xmpp-certm
+      namespace: ejabberd
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: component-telegram-password
+      namespace: ejabberd
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: component-signal-password
       namespace: ejabberd
     - apiVersion: apps/v1
       kind: Deployment
