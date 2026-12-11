@@ -5,6 +5,13 @@ HTTP API on the dedicated external VPS. It does not deploy Headscale, join the
 cluster to the VPN, or mount/manage the VPS filesystem, Docker socket, or
 process.
 
+This is Headplane's remote / limited setup. Machines, users, auth keys and
+ACLs are managed through the Headscale API. Headplane cannot show or edit
+settings that require reading Headscale's local config file, including DNS
+settings and OIDC sign-in restrictions, because that file intentionally stays
+on the VPS. The VPS Headscale API should be reachable from the cluster over
+HTTPS; Headscale 0.27.0 or newer is required.
+
 ## Before activating
 
 1. Edit the encrypted Secret with `sops kubernetes/headplane/config.sops.yaml`.
