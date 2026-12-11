@@ -1,0 +1,173 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movim-app
+  namespace: movim
+  labels:
+    app: movim
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: movim
+  template:
+    metadata:
+      labels:
+        app: movim
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-postgres
+          image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          imagePullPolicy: IfNotPresent
+          args:
+            - postgres
+            - postgres://$(LOGIN):$(PASSWORD)@$(HOST):$(PORT)/$(DATABASE)
+            - --timeout
+            - 10m
+          envFrom:
+            - secretRef:
+                name: movim-db-creds
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      volumes:
+        # Movim's transient caches stay on node-local ephemeral storage. The
+        # NFS-backed local-bunker volume is reserved for user-uploaded assets.
+        - name: cache
+          emptyDir:
+            sizeLimit: 512Mi
+        - name: log
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: public-cache
+          emptyDir:
+            sizeLimit: 512Mi
+        - name: picture-cache
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: images
+          persistentVolumeClaim:
+            claimName: movim-images-pvc
+        - name: emojis
+          persistentVolumeClaim:
+            claimName: movim-emojis-pvc
+      containers:
+        - name: app
+          image: ghcr.io/delonium/movim-container:v0.35.5 # renovate: datasource=docker depName=ghcr.io/delonium/movim-container
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DAEMON_URL
+              value: https://chat.birb.it/
+            - name: DB_DRIVER
+              value: pgsql
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: movim-db-creds
+                  key: HOST
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: movim-db-creds
+                  key: PORT
+            - name: DB_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: movim-db-creds
+                  key: DATABASE
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: movim-db-creds
+                  key: LOGIN
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: movim-db-creds
+                  key: PASSWORD
+            - name: DAEMON_DEBUG
+              value: "false"
+            - name: DAEMON_VERBOSE
+              value: "false"
+            # The PVCs are provisioned with uid/gid 33. Avoid recursively
+            # chowning NFS-backed data on every container start.
+            - name: CHOWN_DATA
+              value: "0"
+            # Keep PHP-FPM sized for a small private instance.
+            - name: PHP_FPM_PM_CONTROL
+              value: dynamic
+            - name: PHP_FPM_PM_MAX_CHILDREN
+              value: "4"
+            - name: PHP_FPM_PM_START_SERVERS
+              value: "1"
+            - name: PHP_FPM_PM_MIN_SPARE_SERVERS
+              value: "1"
+            - name: PHP_FPM_PM_MAX_SPARE_SERVERS
+              value: "2"
+            - name: PHP_FPM_PM_MAX_REQUESTS
+              value: "500"
+            - name: PHP_MEMORY_LIMIT
+              value: 256M
+            - name: MOVIM_UPLOAD_MAX_FILESIZE
+              value: 50M
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          volumeMounts:
+            - name: cache
+              mountPath: /var/www/movim/cache
+            - name: log
+              mountPath: /var/www/movim/log
+            - name: public-cache
+              mountPath: /var/www/movim/public/cache
+            - name: images
+              mountPath: /var/www/movim/public/images
+            - name: emojis
+              mountPath: /var/www/movim/public/emojis
+            - name: picture-cache
+              mountPath: /var/cache/picture_proxy
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+              ephemeral-storage: 256Mi
+            limits:
+              cpu: "1500m"
+              memory: 1536Mi
+              ephemeral-storage: 2Gi
