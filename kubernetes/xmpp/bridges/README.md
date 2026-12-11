@@ -71,9 +71,12 @@ Slidgram does not have Telegram API ID/hash configured globally. Supply the
 credentials requested during registration; they can be obtained from
 https://my.telegram.org/apps.
 
-## Flux
+## Flux activation
 
-The bridge Kustomizations are included in this file:
-`kubernetes/xmpp/flux.yaml`. The root `kubernetes/kustomization.yaml` is
-intentionally not modified, so the bridges remain opt-in until that existing
-root resource list is explicitly updated.
+The bridge Kustomizations are part of the existing
+`kubernetes/xmpp/flux.yaml`. The repository root
+`kubernetes/kustomization.yaml` already includes `xmpp/flux.yaml`, so
+merging this change will activate the bridge Kustomizations on the next Flux
+reconciliation. Review and complete any desired adjustments before merging.
+
+The root Kustomization itself is not modified by this change.
