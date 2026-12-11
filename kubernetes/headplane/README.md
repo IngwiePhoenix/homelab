@@ -1,0 +1,26 @@
+# Headplane
+
+This component runs Headplane in the cluster and connects it to the Headscale
+HTTP API on the dedicated external VPS. It does not deploy Headscale, join the
+cluster to the VPN, or mount/manage the VPS filesystem, Docker socket, or
+process.
+
+## Before activating
+
+1. Edit the encrypted Secret with `sops kubernetes/headplane/config.sops.yaml`.
+2. Replace `headscale.url` with the VPS Headscale HTTPS API URL and
+   `headscale.api_key` with an API key generated on that VPS.
+3. Keep the config file encrypted as `config.sops.yaml`.
+4. When ready, add `- headplane/flux.yaml` to the Apps section of
+   `kubernetes/kustomization.yaml`.
+
+The Flux entry is intentionally not added to the root inventory in this PR, so
+the deployment will not be reconciled until it is explicitly enabled.
+
+Headplane is routed internally through Traefik's `websecure` entrypoint at
+`https://headplane.birb.it/admin`. The `server.base_url` value intentionally
+omits the `/admin` path prefix. The config has a generated 32-character
+session secret; the Headscale URL and API key are placeholders.
+
+Headplane's Docker, Kubernetes, and process integrations are intentionally
+left disabled because Headscale runs on a separate VPS.
