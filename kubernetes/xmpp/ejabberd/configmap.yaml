@@ -62,10 +62,10 @@ data:
         module: ejabberd_service
         global_routes: false
         hosts:
-          - "telegram.xmpp.birb.it":
-              password: TELEGRAM_COMPONENT_PASSWORD
-          - "signal.xmpp.birb.it":
-              password: SIGNAL_COMPONENT_PASSWORD
+          "telegram.xmpp.birb.it":
+            password: TELEGRAM_COMPONENT_PASSWORD
+          "signal.xmpp.birb.it":
+            password: SIGNAL_COMPONENT_PASSWORD
 
       # Cluster-internal HTTP endpoints for future Movim BOSH/WebSocket use
       # and the ejabberd Web Admin. Publish through Traefik only when needed.
