@@ -33,10 +33,12 @@ on `local-bunker`, provisioned with UID/GID 33 (the container's
 NAS filesystem during each restart.
 
 Transient cache and log directories, including the picture-proxy cache, use
-`emptyDir` volumes. This avoids putting high-churn cache writes on the
-synchronous NFS-backed HDD array. Cache contents can be rebuilt after a pod
-replacement. The deployment is single-replica and uses the `Recreate`
-strategy.
+disk-backed `emptyDir` volumes with `medium: ""`. Kubernetes therefore
+stores them on the node's default filesystem (the node-local NVMe in this
+cluster), not in a memory-backed tmpfs. This avoids both RAM consumption for
+rebuildable caches and high-churn writes on the synchronous NFS-backed HDD
+array. Cache contents can be rebuilt after a pod replacement. The deployment
+is single-replica and uses the `Recreate` strategy.
 
 The container starts under the s6 init system as root and drops its application
 services to `www-data` (UID/GID 33). Do not set `runAsNonRoot` or a pod
