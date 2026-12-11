@@ -115,6 +115,9 @@ spec:
             - name: http
               containerPort: 5280
               protocol: TCP
+            - name: xmpp-component
+              containerPort: 5347
+              protocol: TCP
           volumeMounts:
             - name: config
               mountPath: /opt/ejabberd/conf/ejabberd.yml

@@ -39,3 +39,7 @@ spec:
       port: 5280
       targetPort: http
       protocol: TCP
+    - name: xmpp-component
+      port: 5347
+      targetPort: xmpp-component
+      protocol: TCP
