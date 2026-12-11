@@ -1,0 +1,19 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: tekton-dashboard-ir
+  namespace: tekton
+  annotations:
+    external-dns.kubernetes.io/target: "10.10.10.10"
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`tekton.birb.it`)
+      kind: Rule
+      middlewares:
+        - name: voidauth-tm
+          namespace: voidauth
+      services:
+        - name: tekton-dashboard
+          port: 9097
