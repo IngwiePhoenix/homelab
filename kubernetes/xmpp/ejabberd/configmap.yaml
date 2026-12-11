@@ -46,13 +46,18 @@ data:
     acl:
       admin:
         user: ADMIN
-      server_glob: "*.xmpp.birb.it"
+      slidge_telegram:
+        server: telegram.xmpp.birb.it
+
+      slidge_signal:
+        server: signal.xmpp.birb.it
 
     access_rules:
       configure:
         allow: admin
       slidge_rule:
-        - allow: slidge_acl
+        - allow: slidge_telegram
+        - allow: slidge_signal
 
     listen:
       # Direct client-to-server connections. This listener does not expect a
