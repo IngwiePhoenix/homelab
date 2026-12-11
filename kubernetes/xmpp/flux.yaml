@@ -26,3 +26,29 @@ spec:
       kind: Deployment
       name: ejabberd-app
       namespace: ejabberd
+
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: xmpp-movim
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/xmpp/movim
+  prune: true
+  dependsOn:
+    - name: local-path-provisioner
+    - name: postgres-instance
+    - name: traefik-ingress
+    - name: xmpp-ejabberd
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: movim-app
+      namespace: movim
