@@ -46,9 +46,7 @@ data:
     acl:
       admin:
         user: ADMIN
-      server:
-        - "telegram.xmpp.birb.it"
-        - "signal.xmpp.birb.it"
+      server_glob: "*.xmpp.birb.it"
 
     access_rules:
       configure:
