@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: movim-svc
+  namespace: movim
+  labels:
+    app: movim
+spec:
+  type: ClusterIP
+  selector:
+    app: movim
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
