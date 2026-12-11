@@ -4,3 +4,4 @@ resources:
   - instance.yaml
   - pvc.yaml
   - postgres.yaml
+  - ingressroute.yaml
