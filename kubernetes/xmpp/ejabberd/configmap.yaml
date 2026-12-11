@@ -46,10 +46,15 @@ data:
     acl:
       admin:
         user: ADMIN
+      server:
+        - "telegram.xmpp.birb.it"
+        - "signal.xmpp.birb.it"
 
     access_rules:
       configure:
         allow: admin
+      slidge_rule:
+        - allow: slidge_acl
 
     listen:
       # Direct client-to-server connections. This listener does not expect a
@@ -119,9 +124,20 @@ data:
         plugins:
           - flat
           - pep
-      mod_roster: {}
       mod_stream_mgmt: {}
       mod_time: {}
       mod_vcard: {}
       mod_vcard_xupdate: {}
       mod_version: {}
+      mod_privilege:
+        roster:
+          both: slidge_rule
+        message:
+          outgoing: slidge_rule
+        iq:
+          "http://jabber.org/protocol/pubsub":
+            both: slidge_rule
+          "http://jabber.org/protocol/pubsub#owner":
+            set: slidge_rule
+      mod_roster:
+        versioning: true
