@@ -1,0 +1,27 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: movim-db
+  namespace: movim
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: movim
+  masterRole: movim-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: movim-db-user
+  namespace: movim
+spec:
+  mode: MANAGED
+  rolePrefix: movim
+  privileges:
+    - privilege: OWNER
+      database:
+        name: movim-db
+      generatedSecretName: movim-db-creds
