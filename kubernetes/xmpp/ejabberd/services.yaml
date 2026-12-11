@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ejabberd-svc
+  namespace: ejabberd
+  labels:
+    app: ejabberd
+  annotations:
+    projectcalico.org/loadBalancerIPs: '["10.10.10.15"]'
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  allocateLoadBalancerNodePorts: false
+  selector:
+    app: ejabberd
+  ports:
+    - name: xmpp-client
+      port: 5222
+      targetPort: xmpp-client
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ejabberd-internal-svc
+  namespace: ejabberd
+  labels:
+    app: ejabberd
+spec:
+  type: ClusterIP
+  selector:
+    app: ejabberd
+  ports:
+    - name: xmpp-proxy
+      port: 5223
+      targetPort: xmpp-proxy
+      protocol: TCP
+    - name: http
+      port: 5280
+      targetPort: http
+      protocol: TCP
