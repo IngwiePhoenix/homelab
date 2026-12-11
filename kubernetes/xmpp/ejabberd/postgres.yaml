@@ -1,0 +1,27 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: ejabberd-db
+  namespace: ejabberd
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: ejabberd
+  masterRole: ejabberd-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: ejabberd-db-user
+  namespace: ejabberd
+spec:
+  mode: MANAGED
+  rolePrefix: ejabberd
+  privileges:
+    - privilege: OWNER
+      database:
+        name: ejabberd-db
+      generatedSecretName: ejabberd-db-creds
