@@ -72,6 +72,7 @@ data:
       mod_last: {}
       mod_mam:
         db_type: sql
+        default: always
       mod_muc:
         db_type: sql
         hosts:
@@ -82,8 +83,15 @@ data:
       mod_private: {}
       mod_pubsub:
         db_type: sql
+        access_createnode: local
+        ignore_pep_from_offline: false
+        last_item_cache: false
+        max_items_node: 1000
+        default_node_config:
+          max_items: 1000
         hosts:
           - spaces.@HOST@
+          - comments.@HOST@
         plugins:
           - flat
           - pep
