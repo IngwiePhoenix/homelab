@@ -5,8 +5,19 @@ metadata:
   namespace: ejabberd
 data:
   ejabberd.yml: |
+    # Slidge infers the service domain from component JIDs by removing their
+    # first label (e.g. telegram.xmpp.birb.it -> xmpp.birb.it). Host that
+    # inferred domain locally so discovery IQs are handled here, not via S2S.
     hosts:
       - birb.it
+      - xmpp.birb.it
+
+    # This inferred service domain only needs XMPP service discovery. Keep the
+    # primary account domain (birb.it) and its modules/configuration separate.
+    host_config:
+      xmpp.birb.it:
+        modules:
+          mod_disco: {}
 
     loglevel: 4
 

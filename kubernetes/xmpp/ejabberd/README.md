@@ -3,7 +3,8 @@
 This installs the first XMPP server component for the planned Movim and
 Slidge deployment.
 
-- XMPP domain: `xmpp.birb.it`
+- Primary XMPP account domain: `birb.it`
+- XMPP server hostname: `xmpp.birb.it`
 - Spaces PubSub service: `spaces.xmpp.birb.it`
 - Comments PubSub service: `comments.xmpp.birb.it`
 - MUC service: `conference.xmpp.birb.it`
@@ -52,10 +53,10 @@ a unique password and do not put it in Git:
 
 ```sh
 kubectl exec -n ejabberd deploy/ejabberd-app -- \
-  ejabberdctl register admin xmpp.birb.it 'REPLACE_WITH_A_LONG_PASSWORD'
+  ejabberdctl register ingwie birb.it 'REPLACE_WITH_A_LONG_PASSWORD'
 ```
 
-The administrator JID is `admin@xmpp.birb.it`. The Web Admin handler is
+The configured administrator JID is `ingwie@birb.it`. The Web Admin handler is
 available on the cluster-internal HTTP listener at
 `http://ejabberd-internal-svc.ejabberd.svc.cluster.local:5280/admin`.
 It is intentionally not exposed through an IngressRoute or LoadBalancer yet.
@@ -94,12 +95,23 @@ IngressRoute and browser-facing HTTPS hostname when Movim is deployed.
 
 ## Slidge components
 
-Slidge gateways connect to ejabberd using XEP-0114 external components. Their
-component hostnames and shared secrets are deliberately not pre-created here:
-each gateway should get its own component domain and independent credential.
-When a bridge is added, configure one `ejabberd_service` listener entry with
-its host/password and add TCP port `5347` to the internal Service. Do not use
-the same component password for all bridges.
+Slidge gateways connect to ejabberd using XEP-0114 external components. The
+Telegram and Signal components use `telegram.xmpp.birb.it` and
+`signal.xmpp.birb.it`, respectively, and each has an independent credential.
+The gateway containers connect over cluster networking to
+`ejabberd-internal-svc.ejabberd.svc.cluster.local:5347`.
+
+Slidge derives its service-discovery domain by removing the first label from
+the component JID. For example, `telegram.xmpp.birb.it` yields
+`xmpp.birb.it`. That hostname is also configured as a minimal local ejabberd
+virtual host with `mod_disco` only, so discovery requests are handled inside
+ejabberd rather than sent over public DNS/S2S. The actual user/account domain
+remains `birb.it`.
+
+No XEP-0363 HTTP upload service is configured for the bridges yet. They use
+original legacy attachment URLs where supported; clients may connect directly
+to the legacy network to fetch those files, and some encrypted attachments
+may not work.
 
 ## PROXY protocol
 

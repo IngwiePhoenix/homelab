@@ -46,10 +46,15 @@ spec:
                 secretKeyRef:
                   name: component-signal-password
                   key: password
+            # XEP-0114 component traffic stays inside the cluster.
             - name: SLIDGE_SERVER
               value: ejabberd-internal-svc.ejabberd.svc.cluster.local
             - name: SLIDGE_PORT
               value: "5347"
+            # No XEP-0363 HTTP upload service is configured yet. Use original
+            # legacy attachment URLs where the bridge can provide them.
+            - name: SLIDGE_USE_ATTACHMENT_ORIGINAL_URLS
+              value: "true"
             - name: SLIDGE_ADMINS
               value: ingwie@birb.it
             - name: SLIDGE_USER_JID_VALIDATOR
