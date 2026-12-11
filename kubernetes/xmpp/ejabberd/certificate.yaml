@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: xmpp-certm
+  namespace: ejabberd
+spec:
+  secretName: xmpp-tls
+  dnsNames:
+    - xmpp.birb.it
+  issuerRef:
+    name: letsencrypt-cloudflare
+    kind: ClusterIssuer
+    group: cert-manager.io
