@@ -1,0 +1,28 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: xmpp-ejabberd
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/xmpp/ejabberd
+  prune: true
+  dependsOn:
+    - name: calico-config
+    - name: cert-manager-issuers
+    - name: local-path-provisioner
+    - name: postgres-instance
+  healthChecks:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      name: xmpp-certm
+      namespace: ejabberd
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: ejabberd-app
+      namespace: ejabberd
