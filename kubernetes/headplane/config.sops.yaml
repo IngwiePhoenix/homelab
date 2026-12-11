@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: headplane-config
+    namespace: headplane
+type: Opaque
+stringData:
+    config.yaml: ENC[AES256_GCM,data:0P9c0UScgoVQ9S+MOAOylTrzGsGVkaTIT/7QcCKIbhqpppX1kgoQLV9Gl4JhnRSzUyvaI5vAQKQiJ+ZxmkUyD+55GLeVhrX/EhK1IozQiJytiXcUC1QsY4EdiwYFfgxF/XBDNzZvNFSsss2LLOtKlhDdnpT8xUaag1v2U0NHBCkSyJRpMUB2TaRW2m4AljBFKco+rYCbPTls0PR4zGDk/yYi1uTgC0aqs6v72qqeWi4IyX8hwDjbxo9V80FB6TkoFIAgXsudwqsAq44xGQ/KrQVYUSjOfv0mxgid3gGsjhX681EqFFuaOl93HxjNrca6hHH9MFPinrqLArP8PqOGrWdHDGv5szgCqQ+MWYGmhqcHxENBFMmQ2UjPqd/nJA8tKm4Ik8+XPgDEL66D/wLAiFT2UycuQ8eMCqEmXrTJff3MG1HWuN/w3do8bOe3+NqHadKFzukcWpLMJ/oQjYfVkkxcjek+JEGwhDeM4ZKH6/lcB5ieNrerFidMI7kB/XNS7355oSWjkAzJokG8cvY4F87kjrVaesaxOhFvRWYgq3K8dfwE37whUtTbtoimTw4QnunlfY1eFi7+9rtWyDtMH8S4a7gX1w0QjWlV6ibjH5tHtMaTVOM4vYrqcnRc5wxw74/L/fEes5Atmn9FVkvSILGs4+tzIg6qOk47iPe/AddKtKQ6Fs/bqYw1AaeYolR9sTc7pORBUqlnRZlq/mz2EtGzav5pR1K+W/7M6qN2m4thHJNVVz6P5qC78HgjgSX25w99HIoq95dCyrGv1EyFPTTK0yPGyUwreSVZ3pLKedpw0QEbGN7Uut6ycdadkNiYDg4iF9EdggIfQ5FHFfOHgq7YNeF84+oqz+jOhEN9WhfcnwoBFdq2yp0pR8U9h05SuYwtSYwrwa2PrYQNFtRnh1Pv,iv:8Z9kzE+Iy1+TyFZdmYL74Z0Pu220LcwvBfSjumuKabA=,tag:G+t53k4H4CaqrvdV1H14kw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBaMTVxTFlJNFR2RXhpbE1N
+            akNGQXBDUjVVV0wwZ0t3eXhIazJ4Qk5yOUNJCkpXV3RMaEtTWHZiZGNwZlpQOU5o
+            dk1yL2dSQ0RQSHNBeDNoNkpWRjREL3MKLS0tIE1nT045NDEzNERMOHVUWnp2UTRr
+            dEttNHRycEtabW1UQVF3TmlLT1hTRVEKkA3G1Ve66/0jc6sneifatAaV0vtwKOQQ
+            DKwRLt2Std1T6aVpdxKrHTxIyNJxOEnFgLOcAtq0Dx4H3blpOkql/g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1xjn3s84lvkfgrrhxu3crl8xy08ysf4l7h9cudgz6ch8uvsq8jfnst3e7l8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-11T10:27:25Z"
+    mac: ENC[AES256_GCM,data:k7qqSm5cTqseaYX+wXz7XovbO5j1GGolvrz94jnMahIo2f1xLFqX5aJxmbWWbm3JmaMWNIKUaSD5jfMF8FVmU0UHxaGXIwyXlTCh580RIXthoK1CzttYPsYdgcISjImWWsJngvSy34Egwk76iqKA1MmfMbecoMEF8N47GEUk/X0=,iv:LOf/wg/CdUTeR7ov44YxcDORuKlyXwjQtzLkhm8uc4M=,tag:CHba9uoMvls0OfmL4u7njA==,type:str]
+    version: 3.13.3

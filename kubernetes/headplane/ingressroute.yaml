@@ -9,7 +9,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`headplane.birb.it`) && PathPrefix(`/admin`)
+    - match: Host(`headplane.birb.it`)
       kind: Rule
       services:
         - name: headplane-svc
