@@ -23,10 +23,6 @@ spec:
       kind: ExternalSecret
       name: homarr-creds
       namespace: homarr
-    - apiVersion: external-secrets.io/v1
-      kind: ExternalSecret
-      name: homarr-db-url
-      namespace: homarr
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       name: homarr-helmrelease
