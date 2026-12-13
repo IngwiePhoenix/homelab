@@ -1,0 +1,67 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: homarr-helmrelease
+  namespace: flux-system
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: homarr
+      version: "8.46.0"
+      sourceRef:
+        kind: HelmRepository
+        name: homarr-helmrepo
+        namespace: flux-system
+  targetNamespace: homarr
+  releaseName: homarr
+  install:
+    createNamespace: false
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: homarr
+              namespace: homarr
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: homarr
+                namespace: homarr
+                annotations:
+                  reloader.stakater.com/auto: "true"
+  values:
+    database:
+      type: postgresql
+    env:
+      TZ: "Europe/Berlin"
+      AUTH_PROVIDERS: "oidc"
+      AUTH_OIDC_ISSUER: "https://auth.birb.it/oidc"
+      AUTH_OIDC_CLIENT_NAME: "BirbAuth"
+      AUTH_OIDC_AUTO_LOGIN: "true"
+      AUTH_OIDC_SCOPE_OVERWRITE: "openid email profile groups"
+      AUTH_OIDC_GROUPS_ATTRIBUTE: "groups"
+      AUTH_OIDC_TOKEN_ENDPOINT_AUTH_METHOD: "client_secret_post"
+      AUTH_LOGOUT_REDIRECT_URL: "https://auth.birb.it"
+    envSecrets:
+      authOidcCredentials:
+        existingSecret: homarr-oidc-creds
+        oidcClientId: client-id
+        oidcClientSecret: client-secret
+      dbCredentials:
+        existingSecret: homarr-db-creds
+        dbUrlKey: POSTGRES_URL
+      dbEncryption:
+        existingSecret: homarr-creds
+        key: db-encryption-key
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi

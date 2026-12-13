@@ -1,0 +1,28 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: homarr-db
+  namespace: homarr
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: homarr
+  masterRole: homarr-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: homarr-db-user
+  namespace: homarr
+spec:
+  mode: MANAGED
+  rolePrefix: homarr
+  userPasswordRotationDuration: 720h
+  privileges:
+    - privilege: OWNER
+      database:
+        name: homarr-db
+      generatedSecretName: homarr-db-creds
