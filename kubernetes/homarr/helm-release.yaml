@@ -53,8 +53,8 @@ spec:
         oidcClientId: client-id
         oidcClientSecret: client-secret
       dbCredentials:
-        existingSecret: homarr-db-url
-        dbUrlKey: db-url
+        existingSecret: homarr-db-creds
+        dbUrlKey: POSTGRES_URL
       dbEncryption:
         existingSecret: homarr-creds
         key: db-encryption-key
