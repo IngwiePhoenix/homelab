@@ -50,7 +50,7 @@ spec:
               cpu: 100m
               memory: 64Mi
         - name: wait-for-certificate
-          image: busybox:1.37.0
+          image: busybox:1.38.0
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh

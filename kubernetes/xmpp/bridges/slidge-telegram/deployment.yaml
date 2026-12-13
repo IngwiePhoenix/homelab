@@ -36,7 +36,7 @@ spec:
             claimName: slidge-telegram-pvc
       containers:
         - name: app
-          image: codeberg.org/slidge/slidgram:v0.5.1 # renovate: datasource=docker depName=codeberg.org/slidge/slidgram
+          image: codeberg.org/slidge/slidgram:v0.6.0 # renovate: datasource=docker depName=codeberg.org/slidge/slidgram
           imagePullPolicy: IfNotPresent
           env:
             - name: SLIDGE_JID
