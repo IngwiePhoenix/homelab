@@ -1,0 +1,11 @@
+# Template only: populate stringData, then encrypt this file with SOPS
+# before adding homarr/flux.yaml to kubernetes/kustomization.yaml.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: homarr-oidc-creds
+  namespace: homarr
+type: Opaque
+stringData:
+  client-id: ""
+  client-secret: ""

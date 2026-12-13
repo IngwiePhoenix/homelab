@@ -1,0 +1,37 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: homarr
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/homarr
+  prune: true
+  dependsOn:
+    - name: external-secrets-install
+    - name: postgres-instance
+    - name: voidauth
+    - name: traefik-ingress
+    - name: reloader
+  healthChecks:
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: homarr-creds
+      namespace: homarr
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: homarr-db-url
+      namespace: homarr
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: homarr-helmrelease
+      namespace: flux-system
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age

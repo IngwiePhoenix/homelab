@@ -1,0 +1,128 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: homarr-db
+  namespace: homarr
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: homarr
+  masterRole: homarr-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: homarr-db-user
+  namespace: homarr
+spec:
+  mode: MANAGED
+  rolePrefix: homarr
+  userPasswordRotationDuration: 720h
+  privileges:
+    - privilege: OWNER
+      database:
+        name: homarr-db
+      generatedSecretName: homarr-db-creds
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: homarr-postgres-reader
+  namespace: homarr
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: homarr-postgres-reader
+  namespace: homarr
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - authorization.k8s.io
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: homarr-postgres-reader
+  namespace: homarr
+subjects:
+  - kind: ServiceAccount
+    name: homarr-postgres-reader
+    namespace: homarr
+roleRef:
+  kind: Role
+  name: homarr-postgres-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: homarr-postgres-store
+  namespace: homarr
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: homarr
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: homarr-postgres-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: homarr-db-url
+  namespace: homarr
+spec:
+  refreshPolicy: Periodic
+  refreshInterval: 10m
+  secretStoreRef:
+    name: homarr-postgres-store
+    kind: SecretStore
+  target:
+    name: homarr-db-url
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        db-url: "postgresql://{{ .LOGIN | urlquery }}:{{ .PASSWORD | urlquery }}@{{ .HOST }}:{{ .PORT }}/{{ .DATABASE | urlquery }}"
+  data:
+    - secretKey: HOST
+      remoteRef:
+        key: homarr-db-creds
+        property: HOST
+    - secretKey: PORT
+      remoteRef:
+        key: homarr-db-creds
+        property: PORT
+    - secretKey: DATABASE
+      remoteRef:
+        key: homarr-db-creds
+        property: DATABASE
+    - secretKey: LOGIN
+      remoteRef:
+        key: homarr-db-creds
+        property: LOGIN
+    - secretKey: PASSWORD
+      remoteRef:
+        key: homarr-db-creds
+        property: PASSWORD
