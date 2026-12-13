@@ -71,7 +71,7 @@ spec:
     image:
       repository: conductoross/conductor
       # renovate: datasource=docker depName=conductoross/conductor
-      tag: "3.34.10"
+      tag: "3.34.11"
       pullPolicy: IfNotPresent
 
     postgres:
