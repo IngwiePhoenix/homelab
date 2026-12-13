@@ -17,23 +17,6 @@ spec:
   releaseName: homarr
   install:
     createNamespace: false
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              group: apps
-              version: v1
-              kind: Deployment
-              name: homarr
-              namespace: homarr
-            patch: |
-              apiVersion: apps/v1
-              kind: Deployment
-              metadata:
-                name: homarr
-                namespace: homarr
-                annotations:
-                  reloader.stakater.com/auto: "true"
   values:
     database:
       type: postgresql

@@ -1,11 +1,24 @@
-# Template only: populate stringData, then encrypt this file with SOPS
-# before adding homarr/flux.yaml to kubernetes/kustomization.yaml.
 apiVersion: v1
 kind: Secret
 metadata:
-  name: homarr-oidc-creds
-  namespace: homarr
+    name: homarr-oidc-creds
+    namespace: homarr
 type: Opaque
 stringData:
-  client-id: ""
-  client-secret: ""
+    client-id: ENC[AES256_GCM,data:12X05Pq/,iv:1XPjcc7hnVf9rWCds7mns3TgV/c+jS3ZfqIdtgkc4nA=,tag:uh39/0A+8DEJuEMxz6jCpA==,type:str]
+    client-secret: ENC[AES256_GCM,data:zzPVh90474OJTRCSiidK227DTa/1eQRn1iJ5g2MiyRQ=,iv:X3V3MPun2+9pGAPv8dmlgXcI3ivKY/tLYC/YjbL55W0=,tag:uj9qcnsS5ypTQSaso2HScg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBtQXpnaHJ0cm9KYzBrRjVk
+            eThYRVNJd3hkTWwydjBOK3MrZTdaWjEySTBJCnlqUXZPQ3c1eTJxeUUzSVFuRFJw
+            OVFjUitwNnRYNExXTVlMVFpoREEralkKLS0tIEU2clN4UUVkdTdkZ1g1VmZDR3Vu
+            emtQWUpXTWgzbjNMUzRlRmk3UFFnSUkKNPAsijUFZa8vruo+TJmpQScS/lg9UVrb
+            6xTuu1/AfdD2nz9QZBXkhqLoXWXT3aUDWpgET8Wlh5cS18TqwQvR4w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1xjn3s84lvkfgrrhxu3crl8xy08ysf4l7h9cudgz6ch8uvsq8jfnst3e7l8
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-13T15:56:31Z"
+    mac: ENC[AES256_GCM,data:5yAzc9tqTCKF05p+ml54rQVWJ3IyiMItukz214zSggZQKp5MV2hZjyNnXkuk+hb294JmuYHwQVWddMLFE4d5dFNMK0rA4kdsoW0za8MbXYBhjW5kSV2gyp6FbqVm7R4AOWTCQm0KYZRPsCQGWC216z1L1mqnDfI6vM139kzWWZE=,iv:Kn8vfIM1A8aL1we/18SLiVo0zpBowseAE42RNw5PU8U=,tag:QQyQ4+JHauOYIYD8ZtZ/iw==,type:str]
+    version: 3.13.3

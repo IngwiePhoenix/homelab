@@ -48,7 +48,7 @@ resources:
   - linkwarden/flux.yaml
   - homebox/flux.yaml
   - firefly-iii/flux.yaml
-  - homepage/flux.yaml
+  #- homepage/flux.yaml
   - photoprism/flux.yaml
   - audiobookshelf/flux.yaml
   - argus/flux.yaml
@@ -62,3 +62,4 @@ resources:
   - conductor/flux.yaml
   - headplane/flux.yaml
   - xmpp/flux.yaml
+  - homarr/flux.yaml
