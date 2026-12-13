@@ -59,9 +59,11 @@ Homarr uses the existing EasyMile PostgreSQL operator and the `default-cluster-i
 - Role resource: `homarr-db-user`
 - Operator-generated source Secret: `homarr-db-creds`
 
-The operator-generated Secret contains separate `HOST`, `PORT`, `DATABASE`, `LOGIN`, and `PASSWORD` values. The chart expects a single `db-url` value, so [`database.yaml`](./database.yaml) creates a namespace-local External Secrets `SecretStore` and an `ExternalSecret` that builds the PostgreSQL URL from those fields. Username, password, and database name are URL-escaped before being embedded in the connection string.
+The operator-generated Secret `homarr-db-creds` already contains a ready-to-use `POSTGRES_URL`. The HelmRelease references that key directly through `envSecrets.dbCredentials`; no ESO adapter, copied Secret, or Kubernetes-provider ServiceAccount is needed.
 
-The Kubernetes-provider ServiceAccount can read Secrets only in the `homarr` namespace. The generated database URL refreshes every 10 minutes. The HelmRelease uses a Flux post-renderer to annotate the actual Deployment for Reloader, so a PostgreSQL operator password rotation causes Homarr to restart and consume the refreshed URL.
+The operator also provides `POSTGRES_URL_ARGS`, which appends the connection parameters configured on the EasyMile engine and role. The current `default-cluster-instance` has no `uriArgs` configured, so this deployment uses the plain `POSTGRES_URL`. If connection URI parameters are added to the engine configuration later, switch `dbUrlKey` to `POSTGRES_URL_ARGS`.
+
+The HelmRelease keeps the Reloader annotation on the Deployment, so a PostgreSQL operator password rotation updates the referenced Secret and causes Homarr to restart with the new URL.
 
 There is no Homarr database PVC: PostgreSQL owns persistence on the existing cluster storage.
 
@@ -93,7 +95,7 @@ Only values that differ from chart defaults or represent an intentional cluster 
 | `env.AUTH_OIDC_TOKEN_ENDPOINT_AUTH_METHOD` | `client_secret_post` | Match the VoidAuth GUI client's authentication method. |
 | `env.AUTH_LOGOUT_REDIRECT_URL` | `https://auth.birb.it` | Return to BirbAuth after local logout. |
 | `envSecrets.authOidcCredentials` | `homarr-oidc-creds` | Consume OIDC credentials supplied through SOPS. |
-| `envSecrets.dbCredentials` | `homarr-db-url` | Consume the URL assembled from the operator-generated PostgreSQL Secret. |
+| `envSecrets.dbCredentials` | `homarr-db-creds` / `POSTGRES_URL` | Consume EasyMile's generated connection URL directly. |
 | `envSecrets.dbEncryption` | `homarr-creds` | Persist the encryption key independently of Helm values. |
 | Flux `postRenderers` | Deployment annotation for Reloader auto | Restart on Secret changes, including DB password rotation. |
 | `resources` | 100m/512Mi requests; 1 CPU/1Gi limits | Initial resource budget; tune from observed usage. |
@@ -116,7 +118,7 @@ The pinned upstream [`values.yaml`](https://github.com/homarr-labs/charts/blob/h
 ### Database and persistence
 
 - `database.type` supports `sqlite`, `mysql`, and `postgresql`; this deployment selects PostgreSQL.
-- `envSecrets.dbCredentials` references the Secret containing `db-url`.
+- `envSecrets.dbCredentials` references the EasyMile-generated Secret key containing the PostgreSQL connection URL.
 - `envSecrets.dbEncryption` references the required encryption key Secret.
 - `persistence.homarrDatabase` is for SQLite's `/appdata` database PVC. It remains disabled because PostgreSQL owns the database persistence.
 - `database.migrationEnabled` remains at its default `true` so Homarr can manage schema migrations.
