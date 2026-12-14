@@ -96,7 +96,7 @@ spec:
                 image:
                   repository: ghcr.io/djr747/external-dns-technitium-webhook
                   # renovate: datasource=docker depName=ghcr.io/djr747/external-dns-technitium-webhook
-                  tag: v2.0.3
+                  tag: 2.0.4
                   pullPolicy: IfNotPresent
                 env:
                   # Replace this placeholder with the HTTPS API URL before enabling Flux.
