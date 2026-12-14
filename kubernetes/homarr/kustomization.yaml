@@ -5,6 +5,5 @@ resources:
   - credentials.yaml
   - database.yaml
   - oidc-creds.sops.yaml
-  - helm-repo.yaml
   - helm-release.yaml
   - ingressroute.yaml

@@ -6,13 +6,15 @@ metadata:
 spec:
   interval: 1h
   chart:
+    kind: OCIRepository
     spec:
-      chart: homarr
-      version: "8.46.0"
-      sourceRef:
-        kind: HelmRepository
-        name: homarr-helmrepo
-        namespace: flux-system
+      interval: 1h
+      url: oci://ghcr.io/homarr-labs/charts/homarr
+      ref:
+        tag: "8.46.0"
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
   targetNamespace: homarr
   releaseName: homarr
   install:
