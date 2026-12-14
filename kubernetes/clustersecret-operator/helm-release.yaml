@@ -18,7 +18,7 @@ spec:
   chart:
     spec:
       chart: clustersecret-operator
-      version: "0.3.101"
+      version: "0.3.103"
       sourceRef:
         kind: HelmRepository
         name: clustersecret-operator-helmrepo
