@@ -19,6 +19,33 @@ spec:
   releaseName: homarr
   install:
     createNamespace: false
+  # The chart does not expose startupProbe as a Helm value. Give database
+  # migrations time to finish before Kubernetes starts liveness/readiness checks.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: homarr
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: homarr
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: homarr
+                        startupProbe:
+                          httpGet:
+                            path: /api/health/live
+                            port: 7575
+                          periodSeconds: 10
+                          timeoutSeconds: 5
+                          failureThreshold: 90
   values:
     database:
       type: postgresql
@@ -43,6 +70,9 @@ spec:
       dbEncryption:
         existingSecret: homarr-creds
         key: db-encryption-key
+    livenessProbe:
+      timeoutSeconds: 5
+      failureThreshold: 6
     resources:
       requests:
         cpu: 100m
