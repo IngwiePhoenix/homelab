@@ -20,6 +20,7 @@ spec:
     parameters:
       # Conservative starting point: 25% of the memory request.
       shared_buffers: "1GB"
+      max_connections: "200"
 
   livenessProbeTimeout: 120
   probes:
