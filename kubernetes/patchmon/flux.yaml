@@ -29,3 +29,7 @@ spec:
       kind: Deployment
       name: patchmon-app
       namespace: patchmon
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age⏎   
