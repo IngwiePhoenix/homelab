@@ -7,7 +7,7 @@ spec:
   members: 3
   type: ReplicaSet
   # renovate: datasource=docker depName=quay.io/mongodb/mongodb-community-server
-  version: "9.0.8"
+  version: "9.0.9"
   featureCompatibilityVersion: "9.0"
   security:
     authentication:
