@@ -29,6 +29,8 @@ data:
   OIDC_SCOPES: openid email profile groups
   OIDC_AUTO_CREATE_USERS: "true"
   OIDC_DEFAULT_ROLE: user
-  OIDC_DISABLE_LOCAL_AUTH: "false"
+  OIDC_DISABLE_LOCAL_AUTH: "true"
+  OIDC_SYNC_ROLES: "true"
+  OIDC_ADMIN_GROUP: patchmon-admins
   OIDC_BUTTON_TEXT: Sign in with VoidAuth
   OIDC_ENFORCE_HTTPS: "true"

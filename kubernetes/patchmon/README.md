@@ -29,9 +29,11 @@ Copy the generated value into a new OIDC application in VoidAuth:
 - Client authentication: `client_secret_basic` (VoidAuth's default)
 - Scopes: `openid email profile groups`
 
-VoidAuth in this repository has email verification enabled and emits the OIDC `email_verified` claim. PatchMon deliberately requires a verified email before it auto-creates or links a user, so make sure the VoidAuth account has completed email verification. New PatchMon accounts receive the ordinary `user` role. Local authentication remains enabled as a recovery path. After the VoidAuth application is saved, add `- patchmon/flux.yaml` to the Apps section of `kubernetes/kustomization.yaml` to activate the deployment. That root file is deliberately left untouched by this PR so there is time to finish OIDC registration first.
+Create a VoidAuth security group named **`patchmon-admins`** and add the users who should receive PatchMon's `admin` role. VoidAuth includes user group memberships in the OIDC `groups` claim when the `groups` scope is requested. PatchMon compares group names case-insensitively. The deployment sets `OIDC_SYNC_ROLES=true` and `OIDC_ADMIN_GROUP=patchmon-admins`, so membership grants the `admin` role at login and role changes are synchronized on subsequent logins. Leave the separate `OIDC_SUPERADMIN_GROUP` unset: PatchMon's first OIDC user is bootstrapped as `superadmin`, and this avoids downgrading that initial account. Other users default to `user`.
 
-The `patchmon-creds` Secret is generated in-cluster by External Secrets and is not stored in Git. Its other entries supply PatchMon's JWT, session, and AI-encryption keys.
+VoidAuth in this repository has email verification enabled and emits the OIDC `email_verified` claim. PatchMon deliberately requires a verified email before it auto-creates or links a user, so make sure the VoidAuth account has completed email verification. Local username/password authentication is disabled (`OIDC_DISABLE_LOCAL_AUTH=true`); the login page redirects to OIDC. After the VoidAuth application and group are ready, add `- patchmon/flux.yaml` to the Apps section of `kubernetes/kustomization.yaml` to activate the deployment. That root file is deliberately left untouched by this PR so there is time to finish OIDC registration first.
+
+The `patchmon-creds` Secret is generated in-cluster by External Secrets and is not stored in Git. Its other entries supply PatchMon's JWT, session, and AI-encryption keys. The PostgreSQL operator-generated `patchmon-db-creds` Secret already contains the complete `POSTGRES_URL` DSN; PatchMon consumes that value directly as `DATABASE_URL`.
 
 ## Network and storage
 
