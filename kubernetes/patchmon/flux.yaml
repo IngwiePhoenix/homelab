@@ -1,0 +1,31 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: patchmon
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: homelab-repo
+  path: ./kubernetes/patchmon
+  prune: true
+  dependsOn:
+    - name: local-path-provisioner
+    - name: postgres-instance
+    - name: kro-rgd-valkey
+    - name: external-secrets-install
+    - name: traefik-ingress
+    - name: voidauth
+    - name: reloader
+  healthChecks:
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: patchmon-creds
+      namespace: patchmon
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: patchmon-app
+      namespace: patchmon

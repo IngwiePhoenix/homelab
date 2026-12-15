@@ -1,0 +1,27 @@
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlDatabase
+metadata:
+  name: patchmon-db
+  namespace: patchmon
+spec:
+  engineConfiguration:
+    name: default-cluster-instance
+    namespace: postgres
+  database: patchmon
+  masterRole: patchmon-role
+  dropOnDelete: true
+  waitLinkedResourcesDeletion: true
+---
+apiVersion: postgresql.easymile.com/v1alpha1
+kind: PostgresqlUserRole
+metadata:
+  name: patchmon-db-user
+  namespace: patchmon
+spec:
+  mode: MANAGED
+  rolePrefix: patchmon
+  privileges:
+    - privilege: OWNER
+      database:
+        name: patchmon-db
+      generatedSecretName: patchmon-db-creds

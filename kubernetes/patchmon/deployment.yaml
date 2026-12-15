@@ -1,0 +1,181 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: patchmon-app
+  namespace: patchmon
+  labels:
+    app: patchmon
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: patchmon
+  template:
+    metadata:
+      labels:
+        app: patchmon
+    spec:
+      # guacd runs as UID/GID 1000 and shares the pod network namespace.
+      # Its listener is bound to loopback and is deliberately not a Service.
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: ssh-known-hosts
+          persistentVolumeClaim:
+            claimName: patchmon-data-pvc
+        - name: guacd-tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+        - name: guacd-home
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      initContainers:
+        - name: wait-for-dependencies
+          image: wait4x/wait4x:latest@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          imagePullPolicy: IfNotPresent
+          command:
+            - wait4x
+          args:
+            - tcp
+            - "$(DB_HOST):$(DB_PORT)"
+            - cache-valkey:6379
+            - --timeout
+            - 10m
+          env:
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: patchmon-db-creds
+                  key: HOST
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: patchmon-db-creds
+                  key: PORT
+      containers:
+        - name: app
+          image: ghcr.io/patchmon/patchmon-server:2.1.8
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            allowPrivilegeEscalation: false
+          envFrom:
+            - configMapRef:
+                name: patchmon-env-cm
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: patchmon-db-creds
+                  key: POSTGRES_URL
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cache-auth
+                  key: password
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: patchmon-creds
+                  key: JWT_SECRET
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: patchmon-creds
+                  key: SESSION_SECRET
+            - name: AI_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: patchmon-creds
+                  key: AI_ENCRYPTION_KEY
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: patchmon-creds
+                  key: OIDC_CLIENT_SECRET
+            - name: GUACD_ADDRESS
+              value: 127.0.0.1:4822
+            - name: PATCHMON_SSH_KNOWN_HOSTS
+              value: /data/ssh/known_hosts
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          volumeMounts:
+            - name: ssh-known-hosts
+              mountPath: /data
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+        - name: guacd
+          image: guacamole/guacd:1.6.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - -b
+            - 127.0.0.1
+          volumeMounts:
+            - name: guacd-tmp
+              mountPath: /tmp
+            - name: guacd-home
+              mountPath: /home/guacd
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          livenessProbe:
+            exec:
+              command:
+                - nc
+                - -z
+                - 127.0.0.1
+                - "4822"
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
