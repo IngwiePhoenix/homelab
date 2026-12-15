@@ -71,6 +71,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: patchmon-env-cm
+            - secretRef:
+                name: patchmon-creds
+            - secretRef:
+                name: oidc-creds
           env:
             - name: DATABASE_URL
               valueFrom:
@@ -82,26 +86,6 @@ spec:
                 secretKeyRef:
                   name: cache-auth
                   key: password
-            - name: JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: patchmon-creds
-                  key: JWT_SECRET
-            - name: SESSION_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: patchmon-creds
-                  key: SESSION_SECRET
-            - name: AI_ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: patchmon-creds
-                  key: AI_ENCRYPTION_KEY
-            - name: OIDC_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: patchmon-creds
-                  key: OIDC_CLIENT_SECRET
             - name: GUACD_ADDRESS
               value: 127.0.0.1:4822
             - name: PATCHMON_SSH_KNOWN_HOSTS
