@@ -102,22 +102,25 @@ spec:
               path: /health
               port: http
             periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 60
+            timeoutSeconds: 10
+            # Allow up to one hour for first-boot migrations on slow storage.
+            failureThreshold: 360
           readinessProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 3
+            timeoutSeconds: 10
+            # Keep the pod out of service for up to two minutes during transient issues.
+            failureThreshold: 12
           livenessProbe:
             httpGet:
               path: /health
               port: http
-            periodSeconds: 20
-            timeoutSeconds: 5
-            failureThreshold: 3
+            periodSeconds: 30
+            timeoutSeconds: 10
+            # Restart only after five minutes of consecutive health-check failures.
+            failureThreshold: 10
           resources:
             requests:
               cpu: 250m
