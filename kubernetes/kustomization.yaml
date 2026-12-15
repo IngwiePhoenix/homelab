@@ -63,3 +63,4 @@ resources:
   - headplane/flux.yaml
   - xmpp/flux.yaml
   - homarr/flux.yaml
+  - patchmon/flux.yaml
