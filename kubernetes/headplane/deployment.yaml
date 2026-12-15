@@ -35,7 +35,7 @@ spec:
             claimName: headplane-pvc
       containers:
         - name: app
-          image: ghcr.io/tale/headplane:0.8.2 # renovate: datasource=docker depName=ghcr.io/tale/headplane
+          image: ghcr.io/tale/headplane:0.8.3 # renovate: datasource=docker depName=ghcr.io/tale/headplane
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
