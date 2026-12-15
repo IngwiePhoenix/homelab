@@ -25,10 +25,11 @@ Copy the generated value into a new OIDC application in VoidAuth:
 - Client secret: the generated `OIDC_CLIENT_SECRET` above
 - Redirect URI: `https://patchmon.birb.it/api/v1/auth/oidc/callback`
 - Flow: Authorization Code
-- Client authentication: `client_secret_basic` (Client Secret Basic)
+- Client authentication: `client_secret_basic` (VoidAuth's default)
+- Response type / grant: Authorization Code
 - Scopes: `openid email profile groups`
 
-PatchMon is set to auto-create OIDC users with the ordinary `user` role. Local authentication remains enabled as a recovery path. After the VoidAuth application is saved, add `- patchmon/flux.yaml` to the Apps section of `kubernetes/kustomization.yaml` to activate the deployment. That root file is deliberately left untouched by this PR so there is time to finish OIDC registration first.
+VoidAuth in this repository has email verification enabled and emits the OIDC `email_verified` claim. PatchMon deliberately requires a verified email before it auto-creates or links a user, so make sure the VoidAuth account has completed email verification. New PatchMon accounts receive the ordinary `user` role. Local authentication remains enabled as a recovery path. After the VoidAuth application is saved, add `- patchmon/flux.yaml` to the Apps section of `kubernetes/kustomization.yaml` to activate the deployment. That root file is deliberately left untouched by this PR so there is time to finish OIDC registration first.
 
 The `patchmon-creds` Secret is generated in-cluster by External Secrets and is not stored in Git. Its other entries supply PatchMon's JWT, session, and AI-encryption keys.
 
