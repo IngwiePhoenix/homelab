@@ -8,4 +8,6 @@ spec:
   serviceLoadBalancerIPs:
     - cidr: 10.10.10.0/24
 
-  serviceLoadBalancerAggregation: Disabled
+  # Was disabled first, but now the nodes themselves can't access stuff.
+  # Hopefuly this resolves that.
+  serviceLoadBalancerAggregation: Enabled
