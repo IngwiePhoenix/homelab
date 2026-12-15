@@ -9,6 +9,15 @@ spec:
   entryPoints:
     - websecure
   routes:
+    - match: Host(`homarr.birb.it`) && (Path(`/iframes`) || PathPrefix(`/iframes/`))
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: homarr-iframes-strip-prefix
+      services:
+        - name: homarr-iframes-svc
+          port: 8080
+
     - match: Host(`homarr.birb.it`)
       kind: Rule
       services:

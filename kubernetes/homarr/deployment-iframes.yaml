@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homarr-iframes-app
+  namespace: homarr
+  labels:
+    app.kubernetes.io/name: homarr-iframes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: homarr-iframes
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: homarr-iframes
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: homarr-iframes
+          image: ghcr.io/diogovalentte/homarr-iframes:v1.27.0
+          imagePullPolicy: Always
+          env:
+            - name: PORT
+              value: "8080"
+            - name: TZ
+              value: Europe/Berlin
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: http
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

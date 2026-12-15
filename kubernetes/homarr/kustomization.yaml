@@ -6,4 +6,7 @@ resources:
   - database.yaml
   - oidc-creds.sops.yaml
   - helm-release.yaml
+  - deployment-iframes.yaml
+  - middleware-iframes.yaml
+  - service-iframes.yaml
   - ingressroute.yaml
