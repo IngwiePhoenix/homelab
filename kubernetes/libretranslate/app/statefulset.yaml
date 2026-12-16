@@ -39,7 +39,7 @@ spec:
               app: libretranslate
       initContainers:
         - name: seed-api-key
-          image: libretranslate/libretranslate:v1.10.0
+          image: libretranslate/libretranslate:v1.11.0
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -70,7 +70,7 @@ spec:
                 - ALL
       containers:
         - name: app
-          image: libretranslate/libretranslate:v1.10.0
+          image: libretranslate/libretranslate:v1.11.0
           imagePullPolicy: IfNotPresent
           env:
             - name: LT_API_KEYS
