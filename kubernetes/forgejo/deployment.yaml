@@ -151,7 +151,7 @@ spec:
                   key: discovery-url
 
         - name: install-themes
-          image: alpine:3.25.0
+          image: alpine:3.25.1
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000
