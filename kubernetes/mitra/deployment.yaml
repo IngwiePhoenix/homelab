@@ -37,7 +37,7 @@ spec:
             claimName: mitra-pvc
       containers:
         - name: app
-          image: ghcr.io/a11delavar/mitra:0.8.0
+          image: ghcr.io/a11delavar/mitra:0.9.0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
