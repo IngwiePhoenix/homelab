@@ -36,7 +36,7 @@ spec:
       enabled: true
       baseImage: node:lts-alpine
       # renovate: datasource=npm depName=@headlamp-k8s/pluginctl
-      version: "0.1.1"
+      version: "0.2.0"
       configContent: |
         plugins:
           - name: headlamp_flux
