@@ -84,7 +84,7 @@ spec:
             defaultMode: 0440
       containers:
         - name: app
-          image: ghcr.io/processone/ejabberd:26.09 # renovate: datasource=docker depName=ghcr.io/processone/ejabberd
+          image: ghcr.io/processone/ejabberd:26.12 # renovate: datasource=docker depName=ghcr.io/processone/ejabberd
           imagePullPolicy: IfNotPresent
           env:
             # Keep the Mnesia node identity stable across Deployment pod replacements.
