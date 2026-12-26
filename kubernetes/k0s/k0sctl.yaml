@@ -6,14 +6,17 @@ metadata:
 spec:
   hosts:
   - ssh:
-      # workboi-1
-      address: 10.1.1.11
+      # workboi-1 is dead x.x
+      #address: 10.1.1.11
+      address: 10.1.1.3 # Use smallsupportboi for now
       user: root
       port: 22
-    role: controller+worker
-    privateInterface: bond0
+    #role: controller+worker # workboi-1 does both
+    role: controller
+    #privateInterface: bond0
+    privateInterface: eth0
     #privateAddress: 10.1.1.11
-    noTaints: true
+    #noTaints: true
     uploadBinary: true
     installFlags:
       - --labels="homelab/location=internal"
