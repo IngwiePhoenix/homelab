@@ -24,6 +24,11 @@ spec:
     - kind: ConfigMap
       name: traefik-common-values
   values:
+    updateStrategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
     deployment:
       enabled: true
       replicas: 2
