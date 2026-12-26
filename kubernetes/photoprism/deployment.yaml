@@ -49,7 +49,7 @@ spec:
         # Restore the selected historical MariaDB dump exactly once. PhotoPrism's
         # restore command also applies the schema migrations shipped in this image.
         - name: restore-mariadb-backup
-          image: photoprism/photoprism:261029-ce
+          image: photoprism/photoprism:261223-ce
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -111,7 +111,7 @@ spec:
             runAsGroup: 1000
       containers:
         - name: app
-          image: photoprism/photoprism:261029-ce
+          image: photoprism/photoprism:261223-ce
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
