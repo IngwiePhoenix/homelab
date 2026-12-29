@@ -42,7 +42,7 @@ spec:
             claimName: rustical-pvc
       containers:
         - name: app
-          image: ghcr.io/lennart-k/rustical:0.20.1
+          image: ghcr.io/lennart-k/rustical:0.21.0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
