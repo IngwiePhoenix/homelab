@@ -74,7 +74,7 @@ spec:
               memory: 64Mi
       containers:
         - name: app
-          image: ghcr.io/fuzzygrim/yamtrack:0.26.3
+          image: ghcr.io/fuzzygrim/yamtrack:0.27.0
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
